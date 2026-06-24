@@ -785,7 +785,10 @@ function doLogin() {
   state.currentUser = user;
   showApp();
 }
-document.getElementById('login-pass').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+document.addEventListener('DOMContentLoaded',function(){
+  var lp=document.getElementById('login-pass');
+  if(lp) lp.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+});
 
 function validateInvite() {
   const code = document.getElementById('invite-code-input').value.trim().toUpperCase();
@@ -1941,9 +1944,12 @@ function generateInvite() {
   document.getElementById('admin-content').innerHTML=renderAdminSection(state.filterTab);
 }
 
-document.getElementById('inv-type').addEventListener('change',function(){
-  document.getElementById('inv-individual-fields').style.display=this.value==='individual'?'block':'none';
-  document.getElementById('inv-general-fields').style.display=this.value==='general'?'block':'none';
+document.addEventListener('DOMContentLoaded',function(){
+  var invType=document.getElementById('inv-type');
+  if(invType) invType.addEventListener('change',function(){
+    document.getElementById('inv-individual-fields').style.display=this.value==='individual'?'block':'none';
+    document.getElementById('inv-general-fields').style.display=this.value==='general'?'block':'none';
+  });
 });
 
 // ROLES
@@ -2047,14 +2053,18 @@ function setTab(t) {
 }
 
 function closeModal(id){document.getElementById(id).classList.remove('open');}
-document.querySelectorAll('.modal-overlay').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');}));
-document.addEventListener('click',e=>{
-  const panel=document.getElementById('notif-panel');
-  const btn=document.getElementById('notif-btn');
-  if(panel&&btn&&!panel.contains(e.target)&&!btn.contains(e.target)){panel.style.display='none';}
-  const searchBar=document.getElementById('global-search-bar');
-  const searchBtn=document.getElementById('search-toggle-btn');
-  if(searchBar&&searchBtn&&!searchBar.contains(e.target)&&!searchBtn.contains(e.target)){searchBar.style.display='none';}
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.modal-overlay').forEach(function(el){el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('open');});});
+});
+document.addEventListener('DOMContentLoaded',function(){
+  document.addEventListener('click',function(e){
+    var panel=document.getElementById('notif-panel');
+    var btn=document.getElementById('notif-btn');
+    if(panel&&btn&&!panel.contains(e.target)&&!btn.contains(e.target)){panel.style.display='none';}
+    var searchBar=document.getElementById('global-search-bar');
+    var searchBtn=document.getElementById('search-toggle-btn');
+    if(searchBar&&searchBtn&&!searchBar.contains(e.target)&&!searchBtn.contains(e.target)){searchBar.style.display='none';}
+  });
 });
 
 // CONFIRM DIALOG
@@ -2068,8 +2078,12 @@ function showConfirm(icon,title,msg,cb,okLabel='Confirmar') {
   document.getElementById('confirm-overlay').classList.add('open');
 }
 function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('open');confirmCallback=null;}
-document.getElementById('confirm-ok-btn').addEventListener('click',()=>{if(confirmCallback)confirmCallback();closeConfirm();});
-document.getElementById('confirm-overlay').addEventListener('click',e=>{if(e.target===document.getElementById('confirm-overlay'))closeConfirm();});
+document.addEventListener('DOMContentLoaded',function(){
+  var okBtn=document.getElementById('confirm-ok-btn');
+  if(okBtn) okBtn.addEventListener('click',function(){if(confirmCallback)confirmCallback();closeConfirm();});
+  var overlay=document.getElementById('confirm-overlay');
+  if(overlay) overlay.addEventListener('click',function(e){if(e.target===overlay)closeConfirm();});
+});
 
 let toastTimer;
 function toast(msg){
