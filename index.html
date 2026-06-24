@@ -1,44 +1,12 @@
+Se usó un 88% del almacenamiento … Si te quedas sin almacenamiento, no podrás crear, editar ni subir archivos. Comparte 100 GB de almacenamiento con los miembros de tu familia por USD 1.99/mes.
+1
+100%
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="theme-color" content="#1a0a2e">
-<link rel="manifest" id="pwa-manifest">
-<script>
-(function(){
-  const manifest={
-    name:"Alabanza — Grupo de Adoración",
-    short_name:"Alabanza",
-    description:"Sistema de Seguimiento y Capacitación del Grupo de Alabanza",
-    start_url:"./",
-    display:"standalone",
-    background_color:"#0f0720",
-    theme_color:"#1a0a2e",
-    orientation:"portrait",
-    icons:[
-      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%231e0f3c'/%3E%3Ctext x='96' y='130' font-size='100' text-anchor='middle'%3E🎵%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"},
-      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%231e0f3c'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle'%3E🎵%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml"}
-    ]
-  };
-  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  document.getElementById('pwa-manifest').href=url;
-  if('serviceWorker' in navigator){
-    window.addEventListener('load',()=>{
-      // Inline service worker for offline support
-      const swCode=`
-        const CACHE='alabanza-v1';
-        self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./',location.href]))); });
-        self.addEventListener('fetch',e=>{ e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('./')))); });
-      `;
-      const swBlob=new Blob([swCode],{type:'text/javascript'});
-      const swUrl=URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(()=>{});
-    });
-  }
-})();
-</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Alabanza — Grupo de Adoración</title>
