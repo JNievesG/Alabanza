@@ -1,1 +1,3268 @@
 
+Se usó un 88% del almacenamiento … Si te quedas sin almacenamiento, no podrás crear, editar ni subir archivos. Comparte 100 GB de almacenamiento con los miembros de tu familia por USD 1.99/mes.
+1
+100%
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Alabanza — Sistema de Adoración</title>
+<link rel="manifest" id="pwa-manifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   DESIGN TOKENS — GOLD & BLACK BOLD
+═══════════════════════════════════════════════════ */
+:root {
+  /* Core */
+  --black:    #080808;
+  --black2:   #111111;
+  --black3:   #1a1a1a;
+  --black4:   #222222;
+  --black5:   #2d2d2d;
+
+  /* Gold scale */
+  --gold-dim:  #6b5520;
+  --gold:      #c9922a;
+  --gold-mid:  #e0a835;
+  --gold-bright:#f5c842;
+  --gold-pale: #f9e4a0;
+
+  /* Text */
+  --white:     #ffffff;
+  --cream:     #f5f0e8;
+  --gray1:     #c8c8c8;
+  --gray2:     #888888;
+  --gray3:     #555555;
+
+  /* Semantic */
+  --green:     #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --red:       #ef4444;
+  --red-dim:   rgba(239,68,68,0.12);
+  --blue:      #3b82f6;
+  --blue-dim:  rgba(59,130,246,0.12);
+  --purple:    #a855f7;
+  --purple-dim:rgba(168,85,247,0.12);
+
+  /* Type scale */
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body:    'Inter', sans-serif;
+  --font-mono:    'DM Mono', monospace;
+
+  /* Spacing */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+
+  /* Shadows */
+  --shadow-gold: 0 0 40px rgba(201,146,42,0.2);
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.5);
+  --border-gold: 1px solid rgba(201,146,42,0.25);
+  --border-dim:  1px solid rgba(255,255,255,0.07);
+}
+
+/* ═══ RESET ═══════════════════════════════════════ */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html { font-size:16px; }
+body {
+  font-family: var(--font-body);
+  background: var(--black);
+  color: var(--cream);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration:none; color:inherit; }
+input,select,textarea,button { font-family:var(--font-body); }
+
+/* ═══ SCROLLBAR ════════════════════════════════════ */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--gold-dim); border-radius:2px; }
+
+/* ═══ AMBIENT BG ═══════════════════════════════════ */
+.bg-ambient {
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(201,146,42,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 90% 100%, rgba(201,146,42,0.04) 0%, transparent 50%),
+    var(--black);
+}
+.bg-noise {
+  position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ═══ LAYOUT ═══════════════════════════════════════ */
+#app { position:relative; z-index:1; min-height:100vh; }
+.screen { display:none; min-height:100vh; }
+.screen.active { display:flex; flex-direction:column; }
+
+/* ═══════════════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════════════ */
+#screen-login {
+  align-items:center; justify-content:center;
+  padding:24px; min-height:100vh;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,146,42,0.1) 0%, transparent 70%),
+    var(--black);
+}
+
+.login-wrap { width:100%; max-width:380px; }
+
+.login-hero { text-align:center; margin-bottom:40px; }
+.login-hero-icon {
+  width:72px; height:72px; border-radius:20px;
+  background:linear-gradient(135deg, var(--gold-dim), var(--gold));
+  display:flex; align-items:center; justify-content:center;
+  font-size:32px; margin:0 auto 20px;
+  box-shadow: 0 8px 32px rgba(201,146,42,0.35);
+}
+.login-hero h1 {
+  font-family:var(--font-display);
+  font-size:48px; letter-spacing:0.05em;
+  color:var(--white); line-height:1;
+  margin-bottom:6px;
+}
+.login-hero h1 span { color:var(--gold-bright); }
+.login-hero p { font-size:13px; color:var(--gray2); letter-spacing:0.08em; text-transform:uppercase; }
+
+.login-card {
+  background:var(--black2);
+  border:var(--border-gold);
+  border-radius:var(--r-xl);
+  padding:32px 28px;
+  box-shadow: var(--shadow-gold), var(--shadow-card);
+}
+
+.login-tabs {
+  display:grid; grid-template-columns:1fr 1fr;
+  background:var(--black3); border-radius:var(--r-sm);
+  padding:3px; gap:3px; margin-bottom:28px;
+}
+.login-tab {
+  padding:10px; border:none; border-radius:8px;
+  font-size:12px; font-weight:600; letter-spacing:0.04em;
+  cursor:pointer; transition:all 0.2s; color:var(--gray2);
+  background:transparent;
+}
+.login-tab.active { background:var(--gold); color:var(--black); }
+
+/* ═══ FIELDS ═══════════════════════════════════════ */
+.field { margin-bottom:16px; }
+.field label {
+  display:block; font-size:10px; font-weight:700;
+  color:var(--gray2); letter-spacing:0.12em;
+  text-transform:uppercase; margin-bottom:8px;
+}
+.field input,.field select,.field textarea {
+  width:100%;
+  background:var(--black3);
+  border:1px solid var(--black5);
+  border-radius:var(--r-sm);
+  color:var(--cream);
+  font-size:15px; padding:13px 16px;
+  outline:none;
+  transition:border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus,.field select:focus,.field textarea:focus {
+  border-color:var(--gold);
+  box-shadow:0 0 0 3px rgba(201,146,42,0.1);
+}
+.field input::placeholder { color:var(--gray3); }
+.field select option { background:var(--black2); }
+.field textarea { resize:vertical; min-height:80px; line-height:1.5; }
+.field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.error-msg { color:var(--red); font-size:12px; margin-top:6px; }
+
+/* ═══ BUTTONS ══════════════════════════════════════ */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:8px; border:none; cursor:pointer; border-radius:var(--r-sm);
+  font-weight:700; letter-spacing:0.03em; transition:all 0.15s;
+  position:relative; overflow:hidden;
+}
+.btn::after {
+  content:''; position:absolute; inset:0;
+  background:rgba(255,255,255,0); transition:background 0.15s;
+}
+.btn:active::after { background:rgba(255,255,255,0.08); }
+
+.btn-primary {
+  width:100%; padding:15px;
+  background:linear-gradient(135deg, var(--gold-mid), var(--gold));
+  color:var(--black); font-size:14px;
+  box-shadow:0 4px 20px rgba(201,146,42,0.35);
+  border-radius:var(--r-sm);
+}
+.btn-primary:active { transform:scale(0.98); }
+
+.btn-ghost {
+  padding:10px 16px; font-size:13px;
+  background:var(--black3); color:var(--cream);
+  border:var(--border-dim);
+}
+.btn-ghost:active { background:var(--black4); }
+
+.btn-gold-outline {
+  padding:9px 16px; font-size:12px;
+  background:transparent; color:var(--gold);
+  border:1px solid var(--gold-dim);
+}
+.btn-gold-outline:active { background:rgba(201,146,42,0.1); }
+
+.btn-danger {
+  padding:9px 14px; font-size:12px;
+  background:var(--red-dim); color:var(--red);
+  border:1px solid rgba(239,68,68,0.25);
+}
+.btn-success {
+  padding:9px 14px; font-size:12px;
+  background:var(--green-dim); color:var(--green);
+  border:1px solid rgba(34,197,94,0.25);
+}
+.btn-sm { padding:7px 14px; font-size:12px; }
+.btn-icon {
+  width:38px; height:38px; padding:0;
+  background:var(--black3); color:var(--cream);
+  border:var(--border-dim); border-radius:10px;
+  font-size:16px; flex-shrink:0;
+}
+.btn-full { width:100%; }
+
+/* ═══════════════════════════════════════════════════
+   REGISTER SCREEN
+═══════════════════════════════════════════════════ */
+#screen-register { overflow-y:auto; padding:24px; }
+.register-card { width:100%; max-width:420px; margin:0 auto; padding-bottom:40px; }
+.register-header { text-align:center; padding:32px 0 28px; }
+.register-header h2 { font-family:var(--font-display); font-size:36px; color:var(--white); letter-spacing:0.05em; }
+.register-header p { font-size:12px; color:var(--gray2); margin-top:4px; text-transform:uppercase; letter-spacing:0.1em; }
+
+.form-card {
+  background:var(--black2); border:var(--border-dim);
+  border-radius:var(--r-xl); padding:24px 20px;
+}
+.form-section-label {
+  font-size:10px; font-weight:700; color:var(--gold);
+  text-transform:uppercase; letter-spacing:0.12em;
+  margin-bottom:16px; padding-bottom:8px;
+  border-bottom:1px solid rgba(201,146,42,0.15);
+  display:flex; align-items:center; gap:6px;
+}
+.section-divider { height:1px; background:var(--black4); margin:20px 0; }
+
+/* ═══════════════════════════════════════════════════
+   MAIN APP — HEADER
+═══════════════════════════════════════════════════ */
+.app-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px;
+  background:rgba(8,8,8,0.92);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  backdrop-filter:blur(20px);
+  position:sticky; top:0; z-index:50;
+}
+.header-brand {
+  display:flex; align-items:center; gap:10px;
+}
+.header-logo {
+  width:32px; height:32px; border-radius:8px;
+  background:linear-gradient(135deg,var(--gold-dim),var(--gold));
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px; flex-shrink:0;
+}
+.header-title {
+  font-family:var(--font-display);
+  font-size:20px; color:var(--white);
+  letter-spacing:0.05em; line-height:1;
+}
+.header-subtitle { font-size:10px; color:var(--gray2); letter-spacing:0.06em; text-transform:uppercase; margin-top:1px; }
+.header-actions { display:flex; align-items:center; gap:6px; }
+
+/* Role badges */
+.role-badge {
+  font-size:9px; font-weight:700; letter-spacing:0.1em;
+  padding:4px 10px; border-radius:20px; text-transform:uppercase;
+}
+.role-admin    { background:rgba(201,146,42,0.15); color:var(--gold-bright); border:1px solid rgba(201,146,42,0.3); }
+.role-liderato { background:var(--purple-dim); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+.role-pastor   { background:var(--green-dim);  color:#4ade80; border:1px solid rgba(34,197,94,0.3); }
+.role-miembro  { background:var(--blue-dim);   color:#60a5fa; border:1px solid rgba(59,130,246,0.3); }
+
+/* Global search bar */
+#global-search-bar {
+  padding:10px 16px;
+  background:rgba(8,8,8,0.95);
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  backdrop-filter:blur(20px);
+}
+.search-wrap { position:relative; }
+.search-wrap input {
+  width:100%; padding:11px 16px 11px 42px;
+  background:var(--black3); border:var(--border-dim);
+  border-radius:var(--r-sm); color:var(--cream);
+  font-size:14px; outline:none; transition:border-color 0.2s;
+}
+.search-wrap input:focus { border-color:var(--gold); }
+.search-wrap::before {
+  content:'🔍'; position:absolute; left:14px; top:50%;
+  transform:translateY(-50%); font-size:14px; opacity:0.4; z-index:1;
+}
+
+/* Notif panel */
+#notif-panel {
+  position:absolute; top:58px; right:16px;
+  width:320px; max-width:calc(100vw - 32px);
+  background:var(--black2); border:var(--border-gold);
+  border-radius:var(--r-lg); z-index:200;
+  box-shadow:var(--shadow-gold), var(--shadow-card);
+  max-height:400px; overflow-y:auto;
+}
+.notif-header { padding:14px 16px; border-bottom:var(--border-dim); display:flex; justify-content:space-between; align-items:center; }
+.notif-header-title { font-family:var(--font-display); font-size:18px; color:var(--gold-bright); letter-spacing:0.05em; }
+
+/* ═══════════════════════════════════════════════════
+   BOTTOM NAV
+═══════════════════════════════════════════════════ */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:50;
+  background:rgba(8,8,8,0.97);
+  border-top:1px solid rgba(255,255,255,0.07);
+  display:flex; backdrop-filter:blur(20px);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:10px 4px 12px;
+  cursor:pointer; border:none; background:none;
+  color:var(--gray3); transition:color 0.2s;
+  position:relative;
+}
+.nav-item.active { color:var(--gold-bright); }
+.nav-item.active::before {
+  content:''; position:absolute; top:0; left:50%;
+  transform:translateX(-50%);
+  width:24px; height:2px;
+  background:var(--gold); border-radius:0 0 2px 2px;
+}
+.nav-icon { font-size:20px; margin-bottom:3px; line-height:1; }
+.nav-label { font-size:9px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; }
+
+/* ═══ CONTENT ══════════════════════════════════════ */
+.content { flex:1; padding:20px 16px 100px; overflow-y:auto; }
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════ */
+.dash-greeting { margin-bottom:28px; }
+.dash-time { font-size:10px; font-weight:600; color:var(--gold); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:6px; }
+.dash-name { font-family:var(--font-display); font-size:38px; color:var(--white); letter-spacing:0.03em; line-height:1; }
+.dash-sub { font-size:12px; color:var(--gray2); margin-top:5px; }
+
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+.stat-card {
+  background:var(--black2); border:var(--border-dim);
+  border-radius:var(--r-lg); padding:18px 16px;
+  cursor:pointer; transition:border-color 0.2s, transform 0.15s;
+  position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:linear-gradient(90deg, var(--gold), transparent);
+  opacity:0;  transition:opacity 0.2s;
+}
+.stat-card:active { transform:scale(0.97); }
+.stat-card:active::before { opacity:1; }
+.stat-icon { font-size:22px; margin-bottom:10px; }
+.stat-val {
+  font-family:var(--font-display);
+  font-size:36px; color:var(--gold-bright); line-height:1;
+}
+.stat-label { font-size:10px; font-weight:600; color:var(--gray2); text-transform:uppercase; letter-spacing:0.08em; margin-top:4px; }
+
+/* Section titles */
+.section-title {
+  font-size:10px; font-weight:700; color:var(--gray2);
+  text-transform:uppercase; letter-spacing:0.12em;
+  margin-bottom:12px;
+  display:flex; align-items:center; gap:8px;
+}
+.section-title::after { content:''; flex:1; height:1px; background:var(--black4); }
+
+/* ═══════════════════════════════════════════════════
+   MEMBER CARDS
+═══════════════════════════════════════════════════ */
+.member-card {
+  background:var(--black2); border:var(--border-dim);
+  border-radius:var(--r-lg); padding:16px;
+  margin-bottom:8px; cursor:pointer;
+  display:flex; align-items:center; gap:14px;
+  transition:border-color 0.2s, background 0.2s;
+  position:relative; overflow:hidden;
+}
+.member-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px; background:var(--gold); opacity:0; transition:opacity 0.2s;
+}
+.member-card:active { background:var(--black3); }
+.member-card:active::before { opacity:1; }
+
+.member-avatar {
+  width:46px; height:46px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:18px;
+  letter-spacing:0.05em; flex-shrink:0;
+}
+.avatar-singer { background:linear-gradient(135deg,#2d1b5e,#4c2b9e); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+.avatar-musico  { background:linear-gradient(135deg,#0f2d4a,#1a4f7a); color:#60a5fa; border:1px solid rgba(59,130,246,0.3); }
+.avatar-gold    { background:linear-gradient(135deg,var(--gold-dim),var(--gold)); color:var(--black); }
+
+.member-info { flex:1; min-width:0; }
+.member-name { font-size:14px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.member-role { font-size:11px; color:var(--gray2); }
+
+.level-badge {
+  font-family:var(--font-mono); font-size:10px; font-weight:500;
+  padding:4px 10px; border-radius:6px; flex-shrink:0;
+}
+.level-1 { background:var(--red-dim);   color:var(--red);   border:1px solid rgba(239,68,68,0.2); }
+.level-2 { background:rgba(201,146,42,0.12); color:var(--gold-mid); border:1px solid rgba(201,146,42,0.2); }
+.level-3 { background:var(--green-dim); color:var(--green); border:1px solid rgba(34,197,94,0.2); }
+
+/* ═══ TABS ═════════════════════════════════════════ */
+.tab-bar { display:flex; gap:6px; margin-bottom:18px; overflow-x:auto; padding-bottom:2px; scrollbar-width:none; }
+.tab-bar::-webkit-scrollbar { display:none; }
+.tab-btn {
+  flex-shrink:0; padding:8px 16px; border-radius:8px;
+  font-size:11px; font-weight:700; letter-spacing:0.04em;
+  cursor:pointer; border:var(--border-dim);
+  background:var(--black2); color:var(--gray2);
+  transition:all 0.15s; text-transform:uppercase;
+}
+.tab-btn.active { background:var(--gold); color:var(--black); border-color:var(--gold); }
+
+/* ═══ MODAL ════════════════════════════════════════ */
+.modal-overlay {
+  display:none; position:fixed; inset:0; z-index:100;
+  background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
+  align-items:flex-end; justify-content:center;
+}
+.modal-overlay.open { display:flex; }
+.modal-sheet {
+  width:100%; max-width:500px;
+  background:var(--black2);
+  border:var(--border-gold);
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  padding:0 0 40px; max-height:92vh; overflow-y:auto;
+}
+.modal-handle { width:36px; height:4px; background:var(--black5); border-radius:2px; margin:14px auto 0; }
+.modal-header { padding:18px 20px 16px; border-bottom:var(--border-dim); display:flex; align-items:center; justify-content:space-between; }
+.modal-title { font-family:var(--font-display); font-size:22px; color:var(--gold-bright); letter-spacing:0.05em; }
+.modal-body { padding:20px; }
+
+/* ═══ PROFILE ══════════════════════════════════════ */
+.profile-hero { text-align:center; padding:28px 20px 20px; }
+.profile-avatar-lg {
+  width:80px; height:80px; border-radius:20px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:30px;
+  letter-spacing:0.05em; margin:0 auto 14px;
+}
+.profile-name { font-family:var(--font-display); font-size:26px; color:var(--white); letter-spacing:0.05em; }
+.profile-sub { font-size:12px; color:var(--gray2); margin-top:4px; }
+.profile-chips { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+.profile-actions { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+
+/* Skill bars */
+.skills-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px; }
+.skill-item { background:var(--black3); border-radius:var(--r-sm); padding:10px 12px; }
+.skill-label { font-size:9px; font-weight:700; color:var(--gray2); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+.skill-bar { height:3px; background:var(--black5); border-radius:2px; overflow:hidden; margin-bottom:4px; }
+.skill-fill { height:100%; border-radius:2px; transition:width 0.6s ease; }
+.fill-high { background:linear-gradient(90deg,var(--green),#4ade80); }
+.fill-mid  { background:linear-gradient(90deg,var(--gold),var(--gold-bright)); }
+.fill-low  { background:linear-gradient(90deg,var(--red),#f87171); }
+.skill-val { font-family:var(--font-mono); font-size:11px; color:var(--gray1); }
+
+/* Tags */
+.tag {
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:10px; font-weight:700; padding:4px 10px;
+  border-radius:6px; letter-spacing:0.04em;
+}
+.tag-gold   { background:rgba(201,146,42,0.12); color:var(--gold-mid);  border:1px solid rgba(201,146,42,0.25); }
+.tag-green  { background:var(--green-dim);  color:var(--green);  border:1px solid rgba(34,197,94,0.25); }
+.tag-red    { background:var(--red-dim);    color:var(--red);    border:1px solid rgba(239,68,68,0.25); }
+.tag-purple { background:var(--purple-dim); color:var(--purple); border:1px solid rgba(168,85,247,0.25); }
+.tag-blue   { background:var(--blue-dim);   color:var(--blue);   border:1px solid rgba(59,130,246,0.25); }
+.chip { display:inline-flex; align-items:center; gap:4px; font-size:10px; font-weight:700; padding:3px 8px; border-radius:20px; }
+.chip-singer { background:var(--purple-dim); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+.chip-musico { background:var(--blue-dim);   color:#60a5fa; border:1px solid rgba(59,130,246,0.3); }
+
+/* ═══ EVAL ═════════════════════════════════════════ */
+.eval-section {
+  background:var(--black3); border:var(--border-dim);
+  border-radius:var(--r-lg); padding:16px; margin-bottom:12px;
+}
+.eval-section-title {
+  font-size:10px; font-weight:700; color:var(--gold);
+  text-transform:uppercase; letter-spacing:0.12em; margin-bottom:14px;
+}
+.eval-item { margin-bottom:14px; }
+.eval-item label { font-size:12px; color:var(--gray1); margin-bottom:8px; display:block; font-weight:500; }
+.rating-row { display:flex; gap:5px; }
+.rating-btn {
+  flex:1; height:38px; border-radius:var(--r-xs); border:var(--border-dim);
+  background:var(--black4); color:var(--gray2);
+  font-family:var(--font-mono); font-size:13px; font-weight:500;
+  cursor:pointer; transition:all 0.12s;
+}
+.rating-btn.sel-1 { background:rgba(239,68,68,0.2);   border-color:var(--red);        color:var(--red); }
+.rating-btn.sel-2 { background:rgba(251,146,60,0.2);  border-color:#fb923c;           color:#fb923c; }
+.rating-btn.sel-3 { background:rgba(234,179,8,0.2);   border-color:#eab308;           color:#eab308; }
+.rating-btn.sel-4 { background:rgba(34,197,94,0.2);   border-color:var(--green);      color:var(--green); }
+.rating-btn.sel-5 { background:rgba(201,146,42,0.25); border-color:var(--gold-bright);color:var(--gold-bright); }
+
+/* Eval history */
+.eval-history-card {
+  background:var(--black3); border:var(--border-dim);
+  border-radius:var(--r-lg); padding:14px 16px; margin-bottom:8px;
+}
+.eval-history-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.eval-history-date { font-size:11px; color:var(--gray2); font-family:var(--font-mono); }
+.eval-score-badge { font-family:var(--font-display); font-size:24px; color:var(--gold-bright); }
+.eval-mini-bars { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.eval-mini-item { font-size:9px; color:var(--gray2); font-weight:600; text-transform:uppercase; letter-spacing:0.06em; }
+.eval-mini-bar { height:3px; background:var(--black5); border-radius:2px; margin-top:4px; overflow:hidden; }
+.eval-mini-fill { height:100%; border-radius:2px; }
+
+/* ═══ RESOURCES ════════════════════════════════════ */
+.resource-card {
+  background:var(--black2); border:var(--border-dim);
+  border-radius:var(--r-lg); margin-bottom:10px;
+  overflow:hidden; transition:border-color 0.2s;
+}
+.resource-card:active { border-color:var(--gold-dim); }
+.resource-icon {
+  width:40px; height:40px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; flex-shrink:0;
+}
+.res-video  { background:rgba(239,68,68,0.12); }
+.res-doc    { background:var(--blue-dim); }
+.res-audio  { background:var(--green-dim); }
+.res-theory { background:rgba(201,146,42,0.12); }
+.res-image  { background:var(--purple-dim); }
+.resource-title { font-size:14px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.resource-meta  { font-size:11px; color:var(--gray2); }
+.check-btn {
+  font-size:11px; font-weight:700; padding:6px 12px; border-radius:var(--r-xs);
+  border:none; cursor:pointer; letter-spacing:0.04em; transition:all 0.15s;
+}
+.check-btn.pending { background:rgba(201,146,42,0.12); color:var(--gold-mid);  border:1px solid rgba(201,146,42,0.25); }
+.check-btn.done    { background:var(--green-dim);       color:var(--green);     border:1px solid rgba(34,197,94,0.25); }
+
+/* ═══ NOTES ════════════════════════════════════════ */
+.note-card {
+  background:var(--black3); border-left:3px solid var(--gold-dim);
+  border-radius:0 var(--r-sm) var(--r-sm) 0; padding:12px 14px; margin-bottom:8px;
+}
+.note-date { font-family:var(--font-mono); font-size:10px; color:var(--gray2); margin-bottom:4px; }
+.note-text { font-size:13px; color:var(--gray1); line-height:1.5; }
+
+/* ═══ CALENDAR ═════════════════════════════════════ */
+.cal-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.cal-month  { font-family:var(--font-display); font-size:28px; color:var(--white); letter-spacing:0.03em; }
+.cal-grid   { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:20px; }
+.cal-day-label { text-align:center; font-size:9px; font-weight:700; color:var(--gray3); padding:4px 0; text-transform:uppercase; letter-spacing:0.06em; }
+.cal-cell {
+  aspect-ratio:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  padding:5px 2px; border-radius:8px; cursor:pointer;
+  transition:background 0.12s; position:relative;
+}
+.cal-cell:active { background:var(--black3); }
+.cal-cell.today { background:rgba(201,146,42,0.12); }
+.cal-cell.today .cal-day-num { color:var(--gold-bright); font-weight:700; }
+.cal-cell.other-month .cal-day-num { opacity:0.2; }
+.cal-cell.has-event::after { content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:4px; height:4px; border-radius:50%; background:var(--gold); }
+.cal-day-num { font-family:var(--font-mono); font-size:12px; color:var(--gray1); line-height:1; margin-top:2px; }
+.event-dot { width:4px; height:4px; border-radius:50%; margin:1px auto; }
+
+.event-card {
+  background:var(--black2); border:var(--border-dim);
+  border-radius:var(--r-lg); padding:14px 16px; margin-bottom:8px;
+  cursor:pointer; transition:border-color 0.2s;
+  position:relative; overflow:hidden;
+}
+.event-card::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+}
+.event-card:active { border-color:var(--gold-dim); }
+.event-card-header { display:flex; align-items:flex-start; gap:10px; }
+.event-type-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.event-title { font-size:14px; font-weight:700; color:var(--white); margin-bottom:2px; }
+.event-meta { font-size:11px; color:var(--gray2); line-height:1.5; }
+.event-audience { font-size:9px; font-weight:700; padding:3px 8px; border-radius:20px; display:inline-block; margin-top:8px; letter-spacing:0.06em; text-transform:uppercase; }
+.aud-all       { background:rgba(201,146,42,0.12); color:var(--gold-mid); border:1px solid rgba(201,146,42,0.25); }
+.aud-cantantes { background:var(--purple-dim); color:#c084fc; border:1px solid rgba(168,85,247,0.25); }
+.aud-musicos   { background:var(--blue-dim);   color:#60a5fa; border:1px solid rgba(59,130,246,0.25); }
+
+/* ═══ ATTENDANCE ═══════════════════════════════════ */
+.att-row { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--r-sm); margin-bottom:4px; background:var(--black3); }
+.att-avatar { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; font-family:var(--font-display); flex-shrink:0; }
+.att-check { width:32px; height:32px; border-radius:8px; border:var(--border-dim); background:var(--black4); cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center; transition:all 0.15s; flex-shrink:0; }
+.att-check.present { background:var(--green-dim); border-color:rgba(34,197,94,0.4); }
+.att-check.absent  { background:var(--red-dim);   border-color:rgba(239,68,68,0.4); }
+
+/* ═══ INVITE ═══════════════════════════════════════ */
+.invite-card { background:var(--black3); border:var(--border-dim); border-radius:var(--r-lg); padding:16px; margin-bottom:10px; }
+.invite-code {
+  font-family:var(--font-display); font-size:32px; font-weight:400;
+  color:var(--gold-bright); letter-spacing:0.2em; text-align:center;
+  padding:14px; background:var(--black); border-radius:var(--r-sm);
+  margin:10px 0; border:1px solid rgba(201,146,42,0.2);
+}
+.invite-type-badge { font-size:9px; font-weight:700; padding:3px 9px; border-radius:20px; text-transform:uppercase; letter-spacing:0.08em; display:inline-block; margin-bottom:6px; }
+.invite-individual { background:var(--purple-dim); color:#c084fc; border:1px solid rgba(168,85,247,0.3); }
+.invite-general    { background:var(--blue-dim);   color:#60a5fa; border:1px solid rgba(59,130,246,0.3); }
+.invite-used { opacity:0.4; }
+.invite-actions { display:flex; gap:8px; margin-top:10px; }
+
+/* ═══ ADMIN / ROLES ════════════════════════════════ */
+.user-row { background:var(--black3); border:var(--border-dim); border-radius:var(--r-lg); padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; gap:12px; }
+.user-row-name { font-size:14px; font-weight:700; color:var(--white); }
+.user-row-user { font-family:var(--font-mono); font-size:11px; color:var(--gray2); margin-top:2px; }
+.role-select { background:var(--black4); border:var(--border-dim); border-radius:var(--r-xs); color:var(--cream); font-size:12px; font-weight:600; padding:6px 10px; outline:none; }
+
+/* ═══ SUGGESTIONS ══════════════════════════════════ */
+.suggestion-card { background:var(--black3); border-left:3px solid var(--purple); border-radius:0 var(--r-sm) var(--r-sm) 0; padding:14px 16px; margin-bottom:10px; }
+.suggestion-from { font-family:var(--font-mono); font-size:10px; color:var(--gray2); margin-bottom:6px; }
+.suggestion-text { font-size:13px; color:var(--gray1); line-height:1.5; }
+.suggestion-category { font-size:9px; font-weight:700; padding:3px 8px; border-radius:6px; display:inline-block; margin-top:8px; background:rgba(201,146,42,0.1); color:var(--gold); border:1px solid rgba(201,146,42,0.2); text-transform:uppercase; letter-spacing:0.06em; }
+
+/* ═══ SETTINGS ═════════════════════════════════════ */
+.settings-item { background:var(--black2); border:var(--border-dim); border-radius:var(--r-lg); padding:14px 16px; margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; }
+.settings-label { font-size:14px; color:var(--white); font-weight:600; }
+.settings-sub { font-size:11px; color:var(--gray2); margin-top:2px; }
+.settings-input { background:var(--black3); border:var(--border-dim); border-radius:var(--r-xs); color:var(--cream); font-family:var(--font-mono); font-size:14px; padding:7px 10px; outline:none; width:70px; text-align:center; }
+
+/* ═══ NOTIFICATIONS ════════════════════════════════ */
+.notif-item { padding:12px 16px; border-radius:var(--r-sm); margin-bottom:4px; cursor:pointer; transition:background 0.15s; }
+.notif-item:hover { background:var(--black3); }
+.notif-item.unread { background:rgba(201,146,42,0.06); border-left:3px solid var(--gold); padding-left:13px; }
+.notif-text { font-size:12px; color:var(--cream); line-height:1.5; }
+.notif-time { font-family:var(--font-mono); font-size:10px; color:var(--gray2); margin-top:3px; }
+
+/* ═══ GLOBAL SEARCH RESULTS ════════════════════════ */
+#global-search-results .gs-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:var(--r-sm); cursor:pointer; transition:background 0.12s; }
+#global-search-results .gs-item:active { background:var(--black3); }
+#global-search-results .gs-section { font-size:9px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:0.1em; padding:10px 4px 4px; }
+#global-search-results .gs-empty { font-size:13px; color:var(--gray2); text-align:center; padding:20px; }
+
+/* ═══ INFO ROWS ════════════════════════════════════ */
+.info-row { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+.info-row:last-child { border-bottom:none; }
+.info-label { font-size:10px; font-weight:600; color:var(--gray2); text-transform:uppercase; letter-spacing:0.08em; }
+.info-val { font-size:13px; color:var(--gray1); font-weight:500; }
+
+/* ═══ CONFIRM DIALOG ═══════════════════════════════ */
+#confirm-overlay { display:none; position:fixed; inset:0; z-index:500; background:rgba(0,0,0,0.9); backdrop-filter:blur(8px); align-items:center; justify-content:center; padding:24px; }
+#confirm-overlay.open { display:flex; }
+.confirm-box { background:var(--black2); border:var(--border-gold); border-radius:var(--r-xl); padding:32px 24px; max-width:320px; width:100%; text-align:center; box-shadow:var(--shadow-gold); }
+.confirm-icon { font-size:40px; margin-bottom:14px; }
+.confirm-title { font-family:var(--font-display); font-size:24px; color:var(--white); margin-bottom:8px; letter-spacing:0.04em; }
+.confirm-msg { font-size:13px; color:var(--gray2); line-height:1.6; margin-bottom:24px; }
+.confirm-actions { display:flex; gap:10px; }
+
+/* ═══ TOAST ════════════════════════════════════════ */
+#toast {
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+  background:var(--black2); border:var(--border-gold);
+  color:var(--cream); font-size:13px; font-weight:500;
+  padding:11px 22px; border-radius:24px; z-index:9999;
+  opacity:0; transition:opacity 0.25s; pointer-events:none;
+  backdrop-filter:blur(20px); white-space:nowrap;
+  box-shadow:var(--shadow-gold);
+}
+#toast.show { opacity:1; }
+
+/* ═══ EMPTY STATE ══════════════════════════════════ */
+.empty-state { text-align:center; padding:52px 24px; color:var(--gray2); }
+.empty-icon { font-size:44px; margin-bottom:14px; opacity:0.4; display:block; }
+.empty-state p { font-size:13px; line-height:1.6; }
+
+/* ═══ DIVIDER ══════════════════════════════════════ */
+.divider { height:1px; background:var(--black4); margin:16px 0; }
+
+/* ═══ PROGRESS BARS ════════════════════════════════ */
+.progress-bar-wrap { height:6px; background:var(--black4); border-radius:3px; overflow:hidden; }
+.progress-bar-fill { height:100%; border-radius:3px; transition:width 0.6s ease; }
+
+/* ═══ WEEK VIEW ════════════════════════════════════ */
+.week-nav { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.week-label { font-family:var(--font-mono); font-size:11px; color:var(--gray2); }
+
+/* ═══ BIRTHDAY CARD ════════════════════════════════ */
+.birthday-card { background:linear-gradient(135deg,rgba(201,146,42,0.08),rgba(201,146,42,0.04)); border:var(--border-gold); border-radius:var(--r-lg); padding:12px 14px; margin-bottom:20px; }
+.birthday-row { display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid rgba(201,146,42,0.08); }
+.birthday-row:last-child { border-bottom:none; }
+
+/* ═══ UPCOMING WIDGET ══════════════════════════════ */
+.upcoming-widget { background:var(--black2); border:var(--border-dim); border-radius:var(--r-lg); padding:0; margin-bottom:20px; overflow:hidden; cursor:pointer; }
+.upcoming-widget-header { padding:12px 16px; border-bottom:var(--border-dim); display:flex; align-items:center; justify-content:space-between; }
+.upcoming-widget-title { font-family:var(--font-display); font-size:16px; color:var(--gold-bright); letter-spacing:0.04em; }
+.upcoming-event-row { display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid rgba(255,255,255,0.04); }
+.upcoming-event-row:last-child { border-bottom:none; }
+.upcoming-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+
+/* ═══ ALERTS ═══════════════════════════════════════ */
+.alert-card { border-radius:var(--r-lg); padding:12px 14px; margin-bottom:8px; cursor:pointer; }
+.alert-card-red  { background:var(--red-dim);  border:1px solid rgba(239,68,68,0.2); }
+.alert-card-gold { background:rgba(201,146,42,0.06); border:var(--border-gold); }
+.alert-title { font-size:13px; font-weight:700; }
+.alert-sub   { font-size:11px; color:var(--gray2); margin-top:2px; }
+
+/* ═══ MOBILE RESPONSIVE ════════════════════════════ */
+@media (max-width: 380px) {
+  .stats-grid { grid-template-columns:1fr 1fr; }
+  .dash-name { font-size:32px; }
+  .cal-day-num { font-size:11px; }
+}
+</style>
+</head>
+<body>
+<div class="bg-ambient"></div>
+<div class="bg-noise"></div>
+<div id="app">
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <div class="login-hero">
+      <div class="login-hero-icon">🎵</div>
+      <h1>ALABAN<span>ZA</span></h1>
+      <p>Sistema de Adoración</p>
+    </div>
+    <div class="login-card">
+      <div class="login-tabs">
+        <button type="button" class="login-tab active" onclick="switchLoginTab('login',this)">Iniciar sesión</button>
+        <button type="button" class="login-tab" onclick="switchLoginTab('invite',this)">Tengo invitación</button>
+      </div>
+      <div id="login-form">
+        <div class="field"><label>Usuario</label><input type="text" id="login-user" placeholder="Tu usuario" autocomplete="off"></div>
+        <div class="field"><label>Contraseña</label><input type="password" id="login-pass" placeholder="••••••••"></div>
+        <div id="login-error" class="error-msg" style="margin-bottom:12px;display:none;"></div>
+        <button type="button" class="btn btn-primary" id="login-submit-btn">Entrar →</button>
+        
+      </div>
+      <div id="invite-form" style="display:none;">
+        <div class="field"><label>Código de invitación</label><input type="text" id="invite-code-input" placeholder="XXXXXX" style="text-transform:uppercase;letter-spacing:0.15em;font-size:20px;text-align:center;font-family:var(--font-display);" maxlength="8"></div>
+        <div id="invite-error" class="error-msg" style="margin-bottom:12px;display:none;"></div>
+        <button type="button" class="btn btn-primary" onclick="validateInvite()">Continuar →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ REGISTER ══════════ -->
+<div id="screen-register" class="screen">
+  <div class="register-card">
+    <div class="register-header">
+      <h2>REGISTRO</h2>
+      <p>Grupo de Alabanza</p>
+    </div>
+    <div class="form-card">
+      <div class="form-section-label">📋 Información personal</div>
+      <div class="field"><label>Nombre completo *</label><input type="text" id="reg-name" placeholder="Nombre y apellido"></div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0"><label>Día</label><input type="number" id="reg-bday" placeholder="15" min="1" max="31"></div>
+        <div class="field" style="margin-bottom:0"><label>Mes de nacimiento</label>
+          <select id="reg-bmonth">
+            <option value="">-- Mes --</option>
+            <option>Enero</option><option>Febrero</option><option>Marzo</option><option>Abril</option>
+            <option>Mayo</option><option>Junio</option><option>Julio</option><option>Agosto</option>
+            <option>Septiembre</option><option>Octubre</option><option>Noviembre</option><option>Diciembre</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px;"><label>Celular</label><input type="tel" id="reg-phone" placeholder="+1 (555) 000-0000"></div>
+      <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="correo@ejemplo.com"></div>
+      <div class="section-divider"></div>
+      <div class="form-section-label">🎤 Rol en el ministerio</div>
+      <div class="field"><label>Posición *</label>
+        <select id="reg-position">
+          <option value="">-- Seleccionar --</option>
+          <optgroup label="Cantantes">
+            <option>Cantante Principal</option><option>Corista</option><option>Voz de Apoyo</option>
+          </optgroup>
+          <optgroup label="Músicos">
+            <option>Guitarrista</option><option>Bajista</option><option>Baterista / Percusionista</option><option>Tecladista / Pianista</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field"><label>Años de experiencia</label>
+        <select id="reg-exp">
+          <option value="0">Nuevo / Sin experiencia</option><option value="1">1-2 años</option>
+          <option value="3">3-5 años</option><option value="6">6-10 años</option><option value="10">Más de 10 años</option>
+        </select>
+      </div>
+      <div class="section-divider"></div>
+      <div class="form-section-label">💭 Expectativas <span style="font-weight:400;text-transform:none;font-size:10px;">(opcional)</span></div>
+      <div class="field"><label>¿Qué esperas de este ministerio?</label><textarea id="reg-expect" placeholder="Comparte tus expectativas..."></textarea></div>
+      <div class="field"><label>¿Tienes alguna sugerencia?</label><textarea id="reg-suggestion" placeholder="Ideas, temas de capacitación..."></textarea></div>
+      <div class="field"><label>Categoría</label>
+        <select id="reg-sug-cat">
+          <option value="">-- Opcional --</option>
+          <option>Capacitación</option><option>Repertorio</option><option>Organización</option><option>Equipos / Técnica</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="section-divider"></div>
+      <div class="form-section-label">🔐 Acceso</div>
+      <div class="field"><label>Usuario *</label><input type="text" id="reg-username" placeholder="usuario123" autocomplete="off"></div>
+      <div class="field"><label>Contraseña *</label><input type="password" id="reg-password" placeholder="Mínimo 6 caracteres"></div>
+      <div id="reg-error" class="error-msg" style="margin-bottom:12px;display:none;"></div>
+      <button type="button" class="btn btn-primary" onclick="doRegister()">Completar registro ✓</button>
+      <button type="button" class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="backToLogin()">← Volver</button>
+    </div>
+    <div style="height:40px;"></div>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="screen-main" class="screen">
+  <div class="app-header">
+    <div class="header-brand">
+      <div class="header-logo">🎵</div>
+      <div>
+        <div class="header-title" id="header-title">ALABANZA</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-icon" onclick="toggleGlobalSearch()" id="search-toggle-btn">🔍</button>
+      <button type="button" class="btn btn-icon" onclick="toggleNotifPanel()" id="notif-btn" style="position:relative;">
+        🔔<span id="notif-badge" style="display:none;position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--black);"></span>
+      </button>
+      <span id="header-role" class="role-badge"></span>
+      <button type="button" class="btn btn-icon" onclick="confirmLogout()">⏏</button>
+    </div>
+  </div>
+  <div id="global-search-bar" style="display:none;padding:10px 16px;background:rgba(8,8,8,0.97);border-bottom:var(--border-dim);backdrop-filter:blur(20px);">
+    <div class="search-wrap" style="margin-bottom:0;">
+      <input type="text" id="global-search-input" placeholder="Buscar miembro, recurso..." oninput="runGlobalSearch(this.value)" autocomplete="off">
+    </div>
+    <div id="global-search-results" style="margin-top:8px;max-height:260px;overflow-y:auto;"></div>
+  </div>
+  <div id="notif-panel" style="display:none;position:absolute;top:60px;right:16px;width:320px;max-width:calc(100vw - 32px);z-index:200;">
+    <div class="notif-header">
+      <span class="notif-header-title">NOTIFICACIONES</span>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="clearAllNotifs()">Limpiar</button>
+    </div>
+    <div id="notif-list" style="padding:8px;"></div>
+  </div>
+  <div class="content" id="content-area"></div>
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+</div>
+
+</div><!-- #app -->
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-profile">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3 class="modal-title" id="modal-profile-title">Perfil</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-profile')">✕</button></div>
+    <div class="modal-body" id="modal-profile-body"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-resource">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3 class="modal-title">NUEVO RECURSO</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-resource')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Título</label><input type="text" id="res-title" placeholder="Nombre del recurso"></div>
+      <div class="field"><label>Tipo</label>
+        <select id="res-type"><option value="video">🎥 Video</option><option value="audio">🎵 Audio</option><option value="image">🖼️ Imagen</option><option value="doc">📄 Documento</option><option value="theory">📖 Teoría</option></select>
+      </div>
+      <div class="field"><label>URL / Enlace</label><input type="url" id="res-url" placeholder="https://..." oninput="previewResUrl(this.value)"></div>
+      <div id="res-url-hint" style="font-size:11px;color:var(--gold);margin-top:-8px;margin-bottom:10px;"></div>
+      <div id="res-url-preview" style="margin-bottom:12px;"></div>
+      <div class="field"><label>Descripción</label><textarea id="res-desc" placeholder="Descripción breve..."></textarea></div>
+      <div class="field"><label>Asignado a</label><select id="res-assign"><option value="all">Todos</option><option value="cantantes">Solo Cantantes</option><option value="musicos">Solo Músicos</option></select></div>
+      <div class="field"><label>Fecha límite</label><input type="date" id="res-deadline"></div>
+      <button type="button" class="btn btn-primary" onclick="addResource()">Guardar Recurso</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-invite">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3 class="modal-title">NUEVA INVITACIÓN</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-invite')">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Tipo</label>
+        <select id="inv-type"><option value="individual">Individual (un solo uso)</option><option value="general">General (reutilizable)</option></select>
+      </div>
+      <div id="inv-individual-fields">
+        <div class="field"><label>Nombre del invitado</label><input type="text" id="inv-name" placeholder="Pre-identificar al miembro"></div>
+        <div class="field"><label>Rol asignado</label>
+          <select id="inv-role"><option value="miembro">Miembro</option><option value="liderato">Liderato</option><option value="pastor">Pastor</option><option value="admin">Admin</option></select>
+        </div>
+      </div>
+      <div id="inv-general-fields" style="display:none;">
+        <div class="field"><label>Máximo de usos (0 = ilimitado)</label><input type="number" id="inv-max-uses" value="0" min="0"></div>
+        <div class="field"><label>Rol asignado</label>
+          <select id="inv-general-role"><option value="miembro">Miembro</option><option value="liderato">Liderato</option></select>
+        </div>
+      </div>
+      <div class="field"><label>Fecha de expiración</label><input type="date" id="inv-expires"></div>
+      <button type="button" class="btn btn-primary" onclick="generateInvite()">Generar código ✓</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-event">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3 class="modal-title" id="modal-event-title">NUEVO EVENTO</h3><button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-event')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ev-id">
+      <div class="field"><label>Título *</label><input type="text" id="ev-title" placeholder="Ej: Ensayo General"></div>
+      <div class="field"><label>Tipo</label>
+        <select id="ev-type"><option value="ensayo">🎼 Ensayo / Práctica</option><option value="servicio">⛪ Servicio Dominical</option><option value="especial">✨ Servicio Especial</option><option value="evaluacion">📊 Evaluación Programada</option><option value="capacitacion">📖 Capacitación / Taller</option></select>
+      </div>
+      <div class="field"><label>Audiencia</label>
+        <select id="ev-audience"><option value="all">Todos</option><option value="cantantes">Solo Cantantes</option><option value="musicos">Solo Músicos</option></select>
+      </div>
+      <div class="field-row">
+        <div class="field" style="margin-bottom:0"><label>Fecha *</label><input type="date" id="ev-date"></div>
+        <div class="field" style="margin-bottom:0"><label>Hora</label><input type="time" id="ev-time"></div>
+      </div>
+      <div class="field" style="margin-top:16px;"><label>Duración</label>
+        <select id="ev-duration"><option value="30">30 min</option><option value="60" selected>1 hora</option><option value="90">1½ horas</option><option value="120">2 horas</option><option value="180">3 horas</option><option value="240">4 horas</option></select>
+      </div>
+      <div class="field"><label>Lugar</label><input type="text" id="ev-location" placeholder="Ej: Salón de Música"></div>
+      <div class="field"><label>Notas</label><textarea id="ev-notes" placeholder="Información adicional..."></textarea></div>
+      <button type="button" class="btn btn-primary" onclick="saveEvent()">Guardar Evento ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirm-icon">⚠️</div>
+    <div class="confirm-title" id="confirm-title">¿Confirmar?</div>
+    <div class="confirm-msg" id="confirm-msg">Esta acción no se puede deshacer.</div>
+    <div class="confirm-actions">
+      <button type="button" class="btn btn-ghost btn-full" onclick="closeConfirm()">Cancelar</button>
+      <button type="button" class="btn btn-danger btn-full" id="confirm-ok-btn">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+// PWA Manifest (inline)
+const manifestData = {
+  name: "Alabanza — Grupo de Adoración",
+  short_name: "Alabanza",
+  description: "Sistema de seguimiento y capacitación del grupo de alabanza",
+  start_url: "./",
+  display: "standalone",
+  background_color: "#0f0720",
+  theme_color: "#1a0a2e",
+  orientation: "portrait",
+  icons: [
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e0f3c'/><text y='.9em' font-size='80' x='10'>🎵</text></svg>", sizes: "192x192", type: "image/svg+xml" },
+    { src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231e0f3c'/><text y='.9em' font-size='80' x='10'>🎵</text></svg>", sizes: "512x512", type: "image/svg+xml" }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type:'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+document.addEventListener('DOMContentLoaded', () => {
+  const ml = document.getElementById('pwa-manifest');
+  if(ml) ml.href = manifestURL;
+});
+
+
+// ══════════════════════════════════════════════════════════
+// DATABASE
+// ══════════════════════════════════════════════════════════
+const DB = {
+  save(k,v) { try { localStorage.setItem('alb2_'+k,JSON.stringify(v)); } catch(e){} },
+  load(k,def) { try { const d=localStorage.getItem('alb2_'+k); return d?JSON.parse(d):def; } catch(e){ return def; } }
+};
+
+// SEED DATA
+const SEED_USERS = [
+  { id:'u1', username:'admin',   password:'admin',   name:'Josue (Admin)',    role:'admin',    type:'staff', memberId:null },
+  { id:'u2', username:'lider',   password:'lider',   name:'María (Liderato)', role:'liderato', type:'staff', memberId:null },
+  { id:'u3', username:'pastor',  password:'pastor',  name:'Pastor Roberto',   role:'pastor',   type:'staff', memberId:null },
+  { id:'u4', username:'miembro', password:'miembro', name:'Carlos Medina',    role:'miembro',  type:'member', memberId:'m1' },
+];
+const SEED_MEMBERS = [
+  { id:'m1', name:'Carlos Medina',  type:'cantante', role:'Cantante Principal', level:3, instrument:null, phone:'787-555-0101', email:'carlos@email.com', birthday:'15 de Marzo', experience:'6', userId:'u4' },
+  { id:'m2', name:'Lucía Torres',   type:'cantante', role:'Corista',            level:2, instrument:null, phone:'787-555-0102', email:'lucia@email.com',  birthday:'3 de Junio',  experience:'3', userId:null },
+  { id:'m3', name:'Pedro Ríos',     type:'cantante', role:'Corista',            level:2, instrument:null, phone:'787-555-0103', email:'',                 birthday:'22 de Enero',         experience:'1',  userId:null },
+  { id:'m4', name:'Ana González',   type:'cantante', role:'Corista',            level:1, instrument:null, phone:'',             email:'',                 birthday:'14 de Junio',      experience:'0',  userId:null },
+  { id:'m5', name:'David Herrera',  type:'musico',   role:'Músico',             level:3, instrument:'Guitarra',  phone:'787-555-0105', email:'', birthday:'8 de Mayo',           experience:'10', userId:null },
+  { id:'m6', name:'Samuel Cruz',    type:'musico',   role:'Músico',             level:2, instrument:'Bajo',      phone:'787-555-0106', email:'', birthday:'25 de Junio',      experience:'3',  userId:null },
+  { id:'m7', name:'Ruth Jiménez',   type:'musico',   role:'Músico',             level:2, instrument:'Teclado',   phone:'787-555-0107', email:'', birthday:'3 de Julio',   experience:'6',  userId:null },
+  { id:'m8', name:'Marcos Vega',    type:'musico',   role:'Músico',             level:1, instrument:'Batería',   phone:'',             email:'', birthday:'29 de Octubre',        experience:'1',  userId:null },
+];
+const SEED_EVALS = {
+  m1: [
+    { id:'e1', date:'2026-06-15', cantante:{ afinacion:4,tiempo:4,repertorio:3,teoria:3,microfono:5,postura:4,presencia:4 }, fortalezas:['Excelente uso del micrófono','Buena presencia escénica','Afinación consistente'], debilidades:['Ampliar conocimiento del repertorio','Reforzar teoría musical básica'], recomendaciones:['Practicar solfeo 15 min diarios','Revisar lista de himnos asignados'], score:81 },
+    { id:'e2', date:'2026-03-10', cantante:{ afinacion:3,tiempo:3,repertorio:3,teoria:2,microfono:4,postura:3,presencia:3 }, fortalezas:['Disposición para aprender','Buen oído musical'], debilidades:['Proyección vocal','Técnica de micrófono'], recomendaciones:['Ejercicios de respiración','Clase de proyección vocal'], score:66 },
+  ],
+  m5: [
+    { id:'e3', date:'2026-06-10', musico:{ tecnica:5,acordes:4,sincronía:4,lectura:3,dinamica:4,punteo:4 }, fortalezas:['Técnica limpia','Buenas transiciones'], debilidades:['Lectura de cifrado complejo'], recomendaciones:['Estudiar cifrado en Bb, Eb'], score:80 },
+  ]
+};
+const SEED_NOTES = {
+  m1: [
+    { id:'n1', date:'2026-06-15', text:'Carlos mostró gran mejora. Considerar para solista en próximo servicio especial.' },
+    { id:'n2', date:'2026-05-28', text:'Necesita trabajar proyección en notas altas. Programar sesión individual.' }
+  ],
+  m2: [{ id:'n3', date:'2026-06-01', text:'Lucía tiene buen potencial. Considerarla para roles de mayor liderazgo.' }]
+};
+const SEED_RESOURCES = [
+  { id:'r1', title:'Técnica Vocal Básica', type:'video', url:'https://youtube.com', desc:'Fundamentos de técnica vocal para adoración', assign:'cantantes', deadline:'2026-07-01', completedBy:[] },
+  { id:'r2', title:'Teoría Musical para Músicos', type:'theory', url:'', desc:'Escalas, cifrado y armonía aplicada al ministerio', assign:'musicos', deadline:'2026-07-15', completedBy:[] },
+  { id:'r3', title:'El Ministerio de Alabanza', type:'doc', url:'', desc:'Bases bíblicas del ministerio de alabanza', assign:'all', deadline:null, completedBy:['m1'] },
+  { id:'r4', title:'Práctica de Afinación', type:'audio', url:'', desc:'Ejercicios de calentamiento y afinación grupal', assign:'cantantes', deadline:null, completedBy:[] },
+];
+const SEED_INVITES = [
+  { id:'i1', code:'CORO2026', type:'general', maxUses:0, uses:2, role:'miembro', createdBy:'u1', expires:null, active:true, forName:'' },
+];
+const SEED_SUGGESTIONS = [];
+const SEED_EVENTS = [
+  { id:'ev1', title:'Ensayo General', type:'ensayo', audience:'all', date:'2026-06-28', time:'18:00', duration:90, location:'Salón de Música', notes:'Preparar lista de canciones para el domingo', createdBy:'u1' },
+  { id:'ev2', title:'Servicio Dominical', type:'servicio', audience:'all', date:'2026-06-29', time:'10:00', duration:120, location:'Santuario Principal', notes:'', createdBy:'u1' },
+  { id:'ev3', title:'Ensayo Cantantes', type:'ensayo', audience:'cantantes', date:'2026-07-05', time:'17:00', duration:60, location:'Salón de Música', notes:'Trabajar armonías del coro', createdBy:'u1' },
+  { id:'ev4', title:'Taller de Técnica Vocal', type:'capacitacion', audience:'cantantes', date:'2026-07-12', time:'10:00', duration:180, location:'Salón Principal', notes:'Instructor invitado', createdBy:'u1' },
+  { id:'ev5', title:'Evaluaciones Músicos', type:'evaluacion', audience:'musicos', date:'2026-07-19', time:'14:00', duration:120, location:'Salón de Música', notes:'Evaluaciones individuales programadas', createdBy:'u1' },
+];
+const SEED_ATTENDANCE = {};
+const SEED_NOTIFICATIONS = [];
+const SEED_SETTINGS = { evalHistoryLimit: 5, autoArchiveBeforeDelete: true };
+
+// STATE
+let state = {
+  currentUser: null,
+  view: 'dashboard',
+  users:      DB.load('users',      SEED_USERS),
+  members:    DB.load('members',    SEED_MEMBERS),
+  evals:      DB.load('evals',      SEED_EVALS),
+  notes:      DB.load('notes',      SEED_NOTES),
+  resources:  DB.load('resources',  SEED_RESOURCES),
+  invites:    DB.load('invites',    SEED_INVITES),
+  suggestions:DB.load('suggestions',SEED_SUGGESTIONS),
+  events:       DB.load('events',       SEED_EVENTS),
+  attendance:   DB.load('attendance',   SEED_ATTENDANCE),
+  notifications:DB.load('notifications',SEED_NOTIFICATIONS),
+  settings:     DB.load('settings',     SEED_SETTINGS),
+  filterTab:'todos', searchQ:'',
+  evalDraft:{}, pendingInvite:null,
+};
+function saveAll() {
+  ['users','members','evals','notes','resources','invites','suggestions','events','attendance','notifications','settings'].forEach(k=>DB.save(k,state[k]));
+}
+
+// ══════════════════════════════════════════════════════════
+// PERMISSIONS
+// ══════════════════════════════════════════════════════════
+function can(action) {
+  const r = state.currentUser?.role;
+  const p = {
+    viewAllMembers: ['admin','liderato','pastor'],
+    editMembers:    ['admin','liderato'],
+    viewNotes:      ['admin','liderato'],
+    addNotes:       ['admin','liderato'],
+    addEval:        ['admin','liderato'],
+    deleteEval:     ['admin','liderato'],
+    addResource:    ['admin','liderato'],
+    markComplete:   ['admin','liderato','miembro'],
+    manageInvites:  ['admin','liderato'],
+    manageRoles:    ['admin'],
+    viewSuggestions:['admin','liderato','pastor'],
+    viewSettings:   ['admin'],
+    addEvent:       ['admin','liderato','pastor'],
+    viewCalendar:   ['admin','liderato','pastor','miembro'],
+  };
+  return p[action]?.includes(r) ?? false;
+}
+
+// ══════════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════════
+function switchLoginTab(tab, btn) {
+  document.querySelectorAll('.login-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('login-form').style.display = tab==='login'?'block':'none';
+  document.getElementById('invite-form').style.display = tab==='invite'?'block':'none';
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const user = state.users.find(x=>x.username===u && x.password===p);
+  const err = document.getElementById('login-error');
+  if (!user) { err.textContent='Usuario o contraseña incorrectos.'; err.style.display='block'; return; }
+  err.style.display='none';
+  state.currentUser = user;
+  showApp();
+}
+document.addEventListener('DOMContentLoaded',function(){
+  // Login button - explicit listener for mobile touch
+  var loginBtn=document.getElementById('login-submit-btn');
+  if(loginBtn){
+    loginBtn.addEventListener('click',function(e){e.preventDefault();doLogin();});
+    loginBtn.addEventListener('touchend',function(e){e.preventDefault();doLogin();});
+  }
+  // Enter key on password
+  var lp=document.getElementById('login-pass');
+  if(lp) lp.addEventListener('keydown',function(e){ if(e.key==='Enter') doLogin(); });
+});
+
+function validateInvite() {
+  const code = document.getElementById('invite-code-input').value.trim().toUpperCase();
+  const err = document.getElementById('invite-error');
+  const inv = state.invites.find(i=>i.code===code && i.active);
+  if (!inv) { err.textContent='Código inválido o expirado.'; err.style.display='block'; return; }
+  if (inv.type==='individual' && inv.uses>0) { err.textContent='Este código ya fue utilizado.'; err.style.display='block'; return; }
+  if (inv.expires && new Date(inv.expires)<new Date()) { err.textContent='Este código ha expirado.'; err.style.display='block'; return; }
+  if (inv.maxUses>0 && inv.uses>=inv.maxUses) { err.textContent='Este código alcanzó el límite de usos.'; err.style.display='block'; return; }
+  err.style.display='none';
+  state.pendingInvite = inv;
+  showRegister();
+}
+
+function showRegister() {
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-register').classList.add('active');
+  if (state.pendingInvite?.forName) document.getElementById('reg-name').value = state.pendingInvite.forName;
+}
+
+function backToLogin() {
+  state.pendingInvite = null;
+  document.getElementById('screen-register').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+}
+
+function doRegister() {
+  const name     = document.getElementById('reg-name').value.trim();
+  const username = document.getElementById('reg-username').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const err = document.getElementById('reg-error');
+
+  if (!name) { err.textContent='El nombre es requerido.'; err.style.display='block'; return; }
+  if (!username) { err.textContent='Elige un nombre de usuario.'; err.style.display='block'; return; }
+  if (password.length<6) { err.textContent='La contraseña debe tener al menos 6 caracteres.'; err.style.display='block'; return; }
+  if (state.users.find(u=>u.username===username)) { err.textContent='Ese usuario ya existe.'; err.style.display='block'; return; }
+
+  const inv = state.pendingInvite;
+  const role = inv?.role || 'miembro';
+  const position = document.getElementById('reg-position').value;
+  const isSinger = ['Cantante Principal','Corista','Voz de Apoyo'].includes(position);
+  const isMusico = ['Guitarrista','Bajista','Baterista / Percusionista','Tecladista / Pianista'].includes(position);
+  const instrMap = { 'Guitarrista':'Guitarra','Bajista':'Bajo','Baterista / Percusionista':'Batería','Tecladista / Pianista':'Teclado' };
+
+  const bday = document.getElementById('reg-bday').value;
+  const bmonth = document.getElementById('reg-bmonth').value;
+  const birthday = bday && bmonth ? `${bday} de ${bmonth}` : '';
+
+  const mid = 'm'+Date.now();
+  const uid = 'u'+Date.now();
+
+  const newMember = {
+    id: mid, name,
+    type: isSinger?'cantante':isMusico?'musico':'cantante',
+    role: position || 'Miembro',
+    level: 1,
+    instrument: isMusico ? instrMap[position] : null,
+    phone: document.getElementById('reg-phone').value.trim(),
+    email: document.getElementById('reg-email').value.trim(),
+    birthday,
+    experience: document.getElementById('reg-exp').value,
+    userId: uid,
+  };
+  const newUser = { id:uid, username, password, name, role, type:'member', memberId:mid };
+
+  // Save suggestion if provided
+  const sugText = document.getElementById('reg-suggestion').value.trim();
+  const expectText = document.getElementById('reg-expect').value.trim();
+  if (sugText || expectText) {
+    state.suggestions.push({
+      id:'s'+Date.now(), memberId:mid, memberName:name,
+      date: new Date().toISOString().split('T')[0],
+      expectation: expectText,
+      suggestion: sugText,
+      category: document.getElementById('reg-sug-cat').value,
+    });
+  }
+
+  state.members.push(newMember);
+  state.users.push(newUser);
+
+  // Mark invite as used
+  if (inv) {
+    const i = state.invites.find(x=>x.id===inv.id);
+    if(i) { i.uses++; if(i.type==='individual') i.active=false; }
+  }
+
+  saveAll();
+  state.pendingInvite = null;
+  state.currentUser = newUser;
+  document.getElementById('screen-register').classList.remove('active');
+  showApp();
+  toast('¡Bienvenido al ministerio, '+name+'! 🎵');
+}
+
+function confirmLogout() {
+  showConfirm('⏏','¿Cerrar sesión?','Se cerrará tu sesión actual.',()=>doLogout(),'Cerrar sesión');
+}
+
+function doLogout() {
+  state.currentUser=null; state.view='dashboard';
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+}
+
+// ══════════════════════════════════════════════════════════
+// APP INIT
+// ══════════════════════════════════════════════════════════
+const ROLE_LABELS = { admin:'Admin', liderato:'Liderato', pastor:'Pastor', miembro:'Miembro' };
+const ROLE_CLASSES = { admin:'role-admin', liderato:'role-liderato', pastor:'role-pastor', miembro:'role-miembro' };
+
+function showApp() {
+  document.getElementById('screen-main').classList.add('active');
+  const u = state.currentUser;
+  document.getElementById('header-role').textContent = ROLE_LABELS[u.role];
+  document.getElementById('header-role').className = 'role-badge '+ROLE_CLASSES[u.role];
+  buildNav();
+  navigate('dashboard');
+  updateNotifBadge();
+}
+
+// ══════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════
+function getNavItems() {
+  const r = state.currentUser?.role;
+  const items = [{ id:'dashboard',icon:'🏠',label:'Inicio' }];
+  if(can('viewAllMembers')) items.push({ id:'members',icon:'👥',label:'Miembros' });
+  items.push({ id:'resources',icon:'📚',label:'Recursos' });
+  items.push({ id:'calendar',icon:'📅',label:'Calendario' });
+  if(can('addEval')) items.push({ id:'eval',icon:'📊',label:'Evaluar' });
+  if(r==='miembro') items.push({ id:'miperfil',icon:'👤',label:'Mi Perfil' });
+  if(can('manageInvites')||can('viewSettings')||can('viewSuggestions')) items.push({ id:'admin',icon:'⚙️',label:'Admin' });
+  return items;
+}
+
+function buildNav() {
+  const pending=getPendingCount();
+  document.getElementById('bottom-nav').innerHTML = getNavItems().map(n=>{
+    const badge=(n.id==='resources'&&pending>0)?`<span style="position:absolute;top:6px;right:calc(50% - 14px);background:var(--error);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;min-width:16px;text-align:center;">${pending}</span>`:'';
+    return `<button type="button" class="nav-item ${state.view===n.id?'active':''}" onclick="navigate('${n.id}')" style="position:relative;">
+      ${badge}
+      <span class="nav-icon">${n.icon}</span>
+      <span class="nav-label">${n.label}</span>
+    </button>`;
+  }).join('');
+}
+
+function navigate(v) {
+  state.view=v; state.filterTab='todos'; state.searchQ='';
+  buildNav();
+  const el = document.getElementById('content-area');
+  const titles = { dashboard:'Alabanza',members:'Miembros',resources:'Recursos',eval:'Evaluación',miperfil:'Mi Perfil',admin:'Administración',calendar:'Calendario' };
+  document.getElementById('header-title').textContent = titles[v]||'Alabanza';
+  switch(v) {
+    case 'dashboard': el.innerHTML = renderDashboard(); break;
+    case 'members':   el.innerHTML = renderMembers(); break;
+    case 'resources': el.innerHTML = renderResources(); break;
+    case 'eval':      el.innerHTML = renderEvalSelect(); break;
+    case 'miperfil':  renderMyProfile(el); break;
+    case 'admin':     el.innerHTML = renderAdmin(); break;
+    case 'calendar':  el.innerHTML = renderCalendar(); break;
+  }
+}
+
+// ══════════════════════════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════════════════════════
+function renderDashboard() {
+  const u = state.currentUser;
+  const total = state.members.length;
+  const singers = state.members.filter(m=>m.type==='cantante').length;
+  const musicos = state.members.filter(m=>m.type==='musico').length;
+  const evaled = Object.keys(state.evals).length;
+  const h = new Date().getHours();
+  const greeting = h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches';
+
+  if (!can('viewAllMembers')) {
+    return renderMemberDashboard(u);
+  }
+
+  const pendingSugg = state.suggestions.filter(s=>!s.read).length;
+  const recentMembers = [...state.members].slice(-4).reverse();
+  const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const currentMonth = monthNames[new Date().getMonth()];
+  const birthdayMembers = state.members.filter(m=>m.birthday&&m.birthday.includes('de '+currentMonth));
+
+  return `
+  <div class="dashboard-greeting">
+    <div class="time-label">${greeting}</div>
+    <h3>${u.name}</h3>
+    <div class="subtitle">Grupo de Alabanza · ${total} miembros</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">🎤</div><div class="stat-val">${singers}</div><div class="stat-label">Cantantes</div></div>
+    <div class="stat-card"><div class="stat-icon">🎸</div><div class="stat-val">${musicos}</div><div class="stat-label">Músicos</div></div>
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">${evaled}</div><div class="stat-label">Evaluados</div></div>
+    <div class="stat-card" onclick="navigate('admin')" style="cursor:pointer;">
+      <div class="stat-icon">💬</div>
+      <div class="stat-val">${pendingSugg}</div>
+      <div class="stat-label">Sugerencias</div>
+    </div>
+  </div>
+  ${(()=>{
+    const upcoming=state.events.filter(ev=>{
+      const today=new Date().toISOString().split('T')[0];
+      const in7=new Date(Date.now()+7*86400000).toISOString().split('T')[0];
+      return ev.date>=today&&ev.date<=in7;
+    }).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!upcoming.length) return '<div class="stats-grid" style="display:none"></div>';
+    return `<div class="section-title">📅 Esta semana</div>
+    <div style="background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.12);border-radius:var(--r-md);padding:8px 12px;margin-bottom:20px;cursor:pointer;" onclick="navigate('calendar')">
+      ${upcoming.slice(0,3).map(ev=>{
+        const et=EVENT_TYPES[ev.type]||{icon:'📌',color:'#aaa'};
+        return `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+          <span style="font-size:14px;">${et.icon}</span>
+          <div style="flex:1;">
+            <div style="font-size:12px;font-weight:600;color:var(--cream);">${ev.title}</div>
+            <div style="font-size:10px;color:var(--muted);">${formatCalDate(ev.date)}${ev.time?' · '+formatTime(ev.time):''}</div>
+          </div>
+          <div style="width:8px;height:8px;border-radius:50%;background:${et.color};flex-shrink:0;"></div>
+        </div>`;
+      }).join('')}
+      ${upcoming.length>3?`<div style="font-size:11px;color:var(--gold);text-align:center;padding:6px 0;">Ver todos (${upcoming.length}) →</div>`:''}
+    </div>`;
+  })()}
+  
+  ${birthdayMembers.length?`
+  <div class="section-title">🎂 Cumpleaños en ${currentMonth}</div>
+  <div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:var(--r-md);padding:12px 14px;margin-bottom:20px;">
+    ${birthdayMembers.map(m=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+      <span style="font-size:18px;">🎂</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:var(--cream);">${m.name}</div>
+        <div style="font-size:11px;color:var(--muted);">${m.birthday} · ${m.role}</div>
+      </div>
+    </div>`).join('')}
+  </div>`:''}
+  <div class="section-title">Miembros recientes</div>
+  ${recentMembers.map(m=>memberCardHTML(m)).join('')}
+  ${(()=>{
+    const overdue=getOverdueResources();
+    const noEval=getMembersWithoutEval();
+    if(!overdue.length&&!noEval.length) return '';
+    let alerts='<div class="section-title" style="margin-top:4px;">⚠️ Atención</div>';
+    if(overdue.length) alerts+=`<div style="background:rgba(224,92,92,0.08);border:1px solid rgba(224,92,92,0.2);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;cursor:pointer;" onclick="navigate('resources')">
+      <div style="font-size:13px;font-weight:600;color:#e05c5c;">📅 ${overdue.length} recurso${overdue.length>1?'s':''} con fecha vencida</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${overdue.map(r=>r.title).join(', ')}</div>
+    </div>`;
+    if(noEval.length) alerts+=`<div style="background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px;cursor:pointer;" onclick="navigate('members');setTab('sineval')">
+      <div style="font-size:13px;font-weight:600;color:var(--gold);">📊 ${noEval.length} miembro${noEval.length>1?'s':''} sin evaluación</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:2px;">${noEval.slice(0,3).map(m=>m.name).join(', ')}${noEval.length>3?' y más...':''}</div>
+    </div>`;
+    return alerts;
+  })()}
+  `;
+}
+
+function renderMemberDashboard(u) {
+  const mid = u.memberId;
+  const m = state.members.find(x=>x.id===mid);
+  const evals = state.evals[mid] || [];
+  const lastEval = evals[0];
+  const h = new Date().getHours();
+  const greeting = h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches';
+  const myRes = state.resources.filter(r=>r.assign==='all'||(m?.type==='cantante'&&r.assign==='cantantes')||(m?.type==='musico'&&r.assign==='musicos'));
+  const pending = myRes.filter(r=>!r.completedBy.includes(mid)).length;
+  const today2=new Date().toISOString().split('T')[0];
+  const in14=new Date(Date.now()+14*86400000).toISOString().split('T')[0];
+  const myUpcoming=state.events.filter(ev=>{
+    const relevant=ev.audience==='all'||(m?.type==='cantante'&&ev.audience==='cantantes')||(m?.type==='musico'&&ev.audience==='musicos');
+    return relevant&&ev.date>=today2&&ev.date<=in14;
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+
+  return `
+  <div class="dashboard-greeting">
+    <div class="time-label">${greeting}</div>
+    <h3>${u.name}</h3>
+    <div class="subtitle">${m?.role||'Miembro'} · Grupo de Alabanza</div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon">📊</div><div class="stat-val">${lastEval?lastEval.score+'%':'—'}</div><div class="stat-label">Última eval.</div></div>
+    <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-val">${pending}</div><div class="stat-label">Tareas pend.</div></div>
+  </div>
+  ${(()=>{
+    if(!myUpcoming.length) return '';
+    let evHtml='';
+    myUpcoming.slice(0,4).forEach(function(ev){
+      const et=EVENT_TYPES[ev.type]||{icon:'📌',color:'#aaa'};
+      evHtml+='<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04);">'+
+        '<span style="font-size:16px;">'+et.icon+'</span>'+
+        '<div style="flex:1;">'+
+          '<div style="font-size:13px;font-weight:600;color:var(--cream);">'+ev.title+'</div>'+
+          '<div style="font-size:11px;color:var(--muted);">'+formatCalDate(ev.date)+(ev.time?' · '+formatTime(ev.time):'')+(ev.location?' · '+ev.location:'')+'</div>'+
+        '</div></div>';
+    });
+    const moreHtml=myUpcoming.length>4?'<div style="font-size:11px;color:var(--gold);text-align:center;padding:6px 0;">Ver todos ('+myUpcoming.length+') →</div>':'';
+    return '<div class="section-title">📅 Próximos eventos (14 días)</div>'+
+      '<div style="background:rgba(201,168,76,0.04);border:1px solid rgba(201,168,76,0.12);border-radius:var(--r-md);padding:8px 12px;margin-bottom:20px;cursor:pointer;" id="member-cal-widget">'+
+      evHtml+moreHtml+'</div>';
+  })()}
+  ${lastEval?`<div class="section-title">Mi último resultado</div>
+  <div class="eval-history-card">
+    <div class="eval-history-header">
+      <span class="eval-history-date">${lastEval.date}</span>
+      <span class="eval-score-badge">${lastEval.score}%</span>
+    </div>
+    ${lastEval.recomendaciones?.length?`<div style="margin-top:8px;">${lastEval.recomendaciones.slice(0,2).map(r=>`<div style="font-size:12px;color:var(--cream);padding:4px 8px;background:rgba(201,168,76,0.08);border-radius:6px;margin-bottom:4px;">💡 ${r}</div>`).join('')}</div>`:''}
+  </div>`:''}
+  `;
+}
+
+// ══════════════════════════════════════════════════════════
+// MEMBERS
+// ══════════════════════════════════════════════════════════
+function memberCardHTML(m) {
+  const initials = m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  const lvlClass = `level-${m.level}`;
+  const lvlLabel = ['','Básico','Intermedio','Avanzado'][m.level]||'';
+  const avatarClass = m.type==='cantante'?'avatar-singer':'avatar-musico';
+  const sub = m.type==='cantante'?m.role:`${m.role} · ${m.instrument}`;
+  return `<div class="member-card" onclick="openProfile('${m.id}')">
+    <div class="member-avatar ${avatarClass}">${initials}</div>
+    <div class="member-info"><div class="member-name">${m.name}</div><div class="member-role">${sub}</div></div>
+    <span class="member-level ${lvlClass}">${lvlLabel}</span>
+  </div>`;
+}
+
+function renderMembers() {
+  const noEvalCount=getMembersWithoutEval().length;
+  const tabs = [{id:'todos',label:'Todos'},{id:'cantantes',label:'🎤 Cantantes'},{id:'musicos',label:'🎸 Músicos'},{id:'sineval',label:`⚠️ Sin eval${noEvalCount?' ('+noEvalCount+')':''}` }];
+  if(can('editMembers')) tabs.push({id:'agregar',label:'＋ Agregar'});
+  let filtered = state.members;
+  if(state.filterTab==='cantantes') filtered=state.members.filter(m=>m.type==='cantante');
+  if(state.filterTab==='musicos')   filtered=state.members.filter(m=>m.type==='musico');
+  if(state.filterTab==='sineval')   filtered=getMembersWithoutEval();
+  if(state.searchQ) { const q=state.searchQ.toLowerCase(); filtered=filtered.filter(m=>m.name.toLowerCase().includes(q)||(m.instrument||'').toLowerCase().includes(q)); }
+  return `
+  <div class="tab-bar">${tabs.map(t=>`<button type="button" class="tab-btn ${state.filterTab===t.id?'active':''}" onclick="setTab('${t.id}')">${t.label}</button>`).join('')}</div>
+  ${state.filterTab==='agregar'?renderAddMemberForm():`
+  <div class="search-wrap"><input type="text" placeholder="Buscar miembro..." value="${state.searchQ}" oninput="state.searchQ=this.value;document.getElementById('content-area').innerHTML=renderMembers()"></div>
+  ${filtered.length?filtered.map(memberCardHTML).join(''):'<div class="empty-state"><div class="empty-icon">👥</div><p>No se encontraron miembros.</p></div>'}
+  `}`;
+}
+
+function renderAddMemberForm() {
+  return `<div class="form-card">
+    <div class="form-title">➕ Nuevo Miembro</div>
+    <div class="field"><label>Nombre completo</label><input type="text" id="new-name" placeholder="Nombre y apellido"></div>
+    <div class="field"><label>Tipo</label><select id="new-type" onchange="toggleInstrument()"><option value="cantante">🎤 Cantante</option><option value="musico">🎸 Músico</option></select></div>
+    <div class="field"><label>Rol</label><select id="new-role"><option>Cantante Principal</option><option>Corista</option><option>Músico</option></select></div>
+    <div class="field" id="instrument-field" style="display:none;"><label>Instrumento</label><select id="new-instrument"><option>Guitarra</option><option>Bajo</option><option>Batería/Percusión</option><option>Teclado/Piano</option></select></div>
+    <div class="field"><label>Nivel inicial</label><select id="new-level"><option value="1">Básico</option><option value="2">Intermedio</option><option value="3">Avanzado</option></select></div>
+    <button type="button" class="btn btn-primary" onclick="addMember()">Agregar Miembro</button>
+  </div>`;
+}
+
+function toggleInstrument() {
+  const f=document.getElementById('instrument-field');
+  if(f) f.style.display=document.getElementById('new-type')?.value==='musico'?'block':'none';
+}
+
+function addMember() {
+  const name=document.getElementById('new-name').value.trim();
+  if(!name){toast('Ingresa el nombre');return;}
+  const type=document.getElementById('new-type').value;
+  const role=document.getElementById('new-role').value;
+  const level=parseInt(document.getElementById('new-level').value);
+  const instrument=type==='musico'?document.getElementById('new-instrument').value:null;
+  const id='m'+Date.now();
+  state.members.push({id,name,type,role,level,instrument,phone:'',email:'',birthday:'',experience:'0',userId:null});
+  saveAll(); toast('Miembro agregado ✓');
+  state.filterTab=type==='musico'?'musicos':'cantantes';
+  document.getElementById('content-area').innerHTML=renderMembers();
+}
+
+// ══════════════════════════════════════════════════════════
+// PROFILE MODAL
+// ══════════════════════════════════════════════════════════
+function openProfile(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  if(!m) return;
+  const evals=state.evals[mid]||[];
+  const lastEval=evals[0];
+  const notes=state.notes[mid]||[];
+  const initials=m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  const avatarClass=m.type==='cantante'?'avatar-singer':'avatar-musico';
+  const chipClass=m.type==='cantante'?'chip-singer':'chip-musico';
+  const lvl=['','Básico','Intermedio','Avanzado'][m.level]||'';
+  const typeLabel=m.type==='cantante'?'🎤 Cantante':'🎸 Músico';
+  const expLabels={'0':'Sin experiencia','1':'1-2 años','3':'3-5 años','6':'6-10 años','10':'10+ años'};
+
+  document.getElementById('modal-profile-title').textContent=m.name;
+
+  let html=`
+  <div class="profile-hero">
+    <div class="profile-avatar-lg ${avatarClass}">${initials}</div>
+    <div class="profile-name">${m.name}</div>
+    <div class="profile-sub">${m.role}${m.instrument?' · '+m.instrument:''}</div>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <span class="chip ${chipClass}">${typeLabel}</span>
+      <span class="chip tag-gold">Nivel ${lvl}${lastEval?' · '+lastEval.score+'%':''}</span>
+    </div>
+  </div>`;
+
+  // Contact info
+  if(m.phone||m.email||m.birthday) {
+    html+=`<div class="section-title">Información</div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:var(--r-sm);padding:4px 12px;margin-bottom:16px;">
+      ${m.phone?`<div class="info-row"><span class="info-label">📱 Celular</span><span class="info-val">${m.phone}</span></div>`:''}
+      ${m.email?`<div class="info-row"><span class="info-label">✉️ Email</span><span class="info-val" style="font-size:12px;">${m.email}</span></div>`:''}
+      ${m.birthday?`<div class="info-row"><span class="info-label">🎂 Cumpleaños</span><span class="info-val">${m.birthday}</span></div>`:''}
+      ${m.experience?`<div class="info-row"><span class="info-label">⭐ Experiencia</span><span class="info-val">${expLabels[m.experience]||m.experience}</span></div>`:''}
+    </div>`;
+  }
+
+  // Eval history
+  if(evals.length) {
+    const scores=lastEval.cantante||lastEval.musico||{};
+    const labels={afinacion:'Afinación',tiempo:'Tiempo/Ritmo',repertorio:'Repertorio',teoria:'Teoría',microfono:'Micrófono',postura:'Postura',presencia:'Presencia',tecnica:'Técnica',acordes:'Acordes','sincronía':'Sincronía',lectura:'Lectura',dinamica:'Dinámica',punteo:'Punteo'};
+    html+=`<div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Evaluación más reciente</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+      ${evals.length>1?`<span style="color:var(--muted);font-size:10px;cursor:pointer;" onclick="showEvalHistory('${mid}')">${evals.length} en total →</span>`:''}
+      <span style="color:var(--gold);font-size:10px;cursor:pointer;" onclick="exportEvalReport('${mid}')">📄 Exportar</span>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">${lastEval.date} · Puntuación: <span style="color:var(--gold);font-weight:700;">${lastEval.score}%</span></div>
+    <div class="skills-grid">
+      ${Object.entries(scores).map(([k,v])=>{const pct=(v/5)*100;const cls=pct>=80?'fill-high':pct>=60?'fill-mid':'fill-low';return`<div class="skill-item"><div class="skill-label">${labels[k]||k}</div><div class="skill-bar"><div class="skill-fill ${cls}" style="width:${pct}%"></div></div><div class="skill-val">${v}/5</div></div>`;}).join('')}
+    </div>`;
+    if(lastEval.fortalezas?.length) html+=`<div class="section-title" style="margin-top:4px;">Fortalezas</div>${lastEval.fortalezas.map(f=>`<div class="tag-green" style="font-size:12px;padding:6px 10px;border-radius:8px;margin-bottom:5px;display:block;border:1px solid rgba(76,175,130,0.3);">✅ ${f}</div>`).join('')}`;
+    if(lastEval.debilidades?.length) html+=`<div class="section-title" style="margin-top:10px;">Áreas de mejora</div>${lastEval.debilidades.map(d=>`<div class="tag-red" style="font-size:12px;padding:6px 10px;border-radius:8px;margin-bottom:5px;display:block;border:1px solid rgba(224,92,92,0.3);">⚠️ ${d}</div>`).join('')}`;
+    if(lastEval.recomendaciones?.length) html+=`<div class="section-title" style="margin-top:10px;">Recomendaciones</div>${lastEval.recomendaciones.map(r=>`<div class="tag-gold" style="font-size:12px;padding:6px 10px;border-radius:8px;margin-bottom:5px;display:block;border:1px solid rgba(201,168,76,0.3);">💡 ${r}</div>`).join('')}`;
+  } else {
+    html+=`<div class="empty-state" style="padding:20px 0;"><div class="empty-icon">📊</div><p>Sin evaluación aún.</p></div>`;
+    if(can('addEval')) html+=`<button type="button" class="btn btn-primary" onclick="closeModal('modal-profile');startEval('${mid}')">Evaluar ahora →</button>`;
+  }
+
+  // Private notes
+  // Edit member button for liderato
+  if(can('editMembers')) {
+    html+=`<div class="divider"></div>
+    <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Información del miembro</span>
+      <span style="color:var(--gold);font-size:10px;cursor:pointer;" onclick="showEditMemberAdmin('${mid}')">✏️ Editar</span>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:var(--r-sm);padding:4px 12px;margin-bottom:12px;">
+      ${m.phone?`<div class="info-row"><span class="info-label">📱 Celular</span><span class="info-val">${m.phone}</span></div>`:'<div class="info-row"><span class="info-label">📱 Celular</span><span class="info-val" style="color:var(--muted);">No registrado</span></div>'}
+      ${m.email?`<div class="info-row"><span class="info-label">✉️ Email</span><span class="info-val" style="font-size:12px;">${m.email}</span></div>`:''}
+      ${m.birthday?`<div class="info-row"><span class="info-label">🎂 Cumpleaños</span><span class="info-val">${m.birthday}</span></div>`:''}
+    </div>`;
+  }
+
+  if(can('viewNotes')) {
+    html+=`<div class="divider"></div><div class="section-title">Notas privadas</div>`;
+    if(notes.length) html+=notes.map(n=>`<div class="note-card"><div class="note-date">${n.date}</div><div class="note-text">${n.text}</div></div>`).join('');
+    else html+=`<p style="font-size:13px;color:var(--muted);padding:4px 0 12px;">Sin notas todavía.</p>`;
+    if(can('addNotes')) html+=`<div class="field" style="margin-top:8px;"><label>Nueva nota privada</label><textarea id="new-note-text" placeholder="Observaciones, compromisos, seguimiento..."></textarea></div><button type="button" class="btn btn-ghost btn-sm" onclick="addNote('${mid}')">Guardar nota</button>`;
+  }
+
+  document.getElementById('modal-profile-body').innerHTML=html;
+  document.getElementById('modal-profile').classList.add('open');
+}
+
+function showEvalHistory(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  const evals=state.evals[mid]||[];
+  const labels={afinacion:'Afinación',tiempo:'Tiempo',repertorio:'Repertorio',teoria:'Teoría',microfono:'Micrófono',postura:'Postura',presencia:'Presencia',tecnica:'Técnica',acordes:'Acordes','sincronía':'Sincronía',lectura:'Lectura',dinamica:'Dinámica',punteo:'Punteo'};
+  document.getElementById('modal-profile-title').textContent='Historial · '+m.name;
+  let html=`<button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:16px;" onclick="openProfile('${mid}')">← Volver al perfil</button>`;
+  if(can('deleteEval')) html+=`<p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Límite configurado: ${state.settings.evalHistoryLimit} evaluaciones. <span style="color:var(--gold);cursor:pointer;" onclick="navigate('admin')">Cambiar en ajustes</span></p>`;
+  html+=evals.map((ev,i)=>{
+    const scores=ev.cantante||ev.musico||{};
+    const entries=Object.entries(scores).slice(0,3);
+    return `<div class="eval-history-card">
+      <div class="eval-history-header">
+        <div><span class="eval-history-date">${ev.date}</span>${i===0?`<span style="font-size:10px;font-weight:600;color:#4caf82;margin-left:8px;">MÁS RECIENTE</span>`:''}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="eval-score-badge">${ev.score}%</span>
+          ${can('deleteEval')?`<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteEval('${mid}','${ev.id}')">🗑</button>`:''}
+        </div>
+      </div>
+      <div class="eval-mini-bars">
+        ${entries.map(([k,v])=>`<div class="eval-mini-item">${labels[k]||k}<div class="eval-mini-bar"><div class="eval-mini-fill ${v>=4?'fill-high':v>=3?'fill-mid':'fill-low'}" style="width:${v*20}%"></div></div></div>`).join('')}
+      </div>
+      ${ev.recomendaciones?.length?`<div style="margin-top:8px;">${ev.recomendaciones.slice(0,1).map(r=>`<div style="font-size:11px;color:var(--muted);">💡 ${r}</div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+  document.getElementById('modal-profile-body').innerHTML=html;
+}
+
+function confirmDeleteEval(mid,eid) {
+  showConfirm('🗑️','¿Eliminar evaluación?','Esta acción no se puede deshacer.',()=>deleteEval(mid,eid),'Eliminar');
+}
+
+function deleteEval(mid,eid) {
+  if(!state.evals[mid]) return;
+  state.evals[mid]=state.evals[mid].filter(e=>e.id!==eid);
+  if(!state.evals[mid].length) delete state.evals[mid];
+  // Recalculate level
+  const m=state.members.find(x=>x.id===mid);
+  const evals=state.evals[mid]||[];
+  if(evals.length && m) {
+    const s=evals[0].score;
+    m.level=s>=80?3:s>=55?2:1;
+  }
+  saveAll();
+  toast('Evaluación eliminada');
+  showEvalHistory(mid);
+}
+
+function addNote(mid) {
+  const txt=document.getElementById('new-note-text').value.trim();
+  if(!txt){toast('Escribe una nota primero');return;}
+  if(!state.notes[mid]) state.notes[mid]=[];
+  state.notes[mid].unshift({id:'n'+Date.now(),date:new Date().toISOString().split('T')[0],text:txt});
+  saveAll(); toast('Nota guardada ✓'); openProfile(mid);
+}
+
+// ══════════════════════════════════════════════════════════
+// EVALUATION
+// ══════════════════════════════════════════════════════════
+function renderEvalSelect() {
+  return `<div class="section-title">Seleccionar miembro a evaluar</div>
+  <div class="search-wrap"><input type="text" placeholder="Buscar..." oninput="filterEvalList(this.value)"></div>
+  <div id="eval-list">${state.members.map(m=>`
+  <div class="member-card" onclick="startEval('${m.id}')">
+    <div class="member-avatar ${m.type==='cantante'?'avatar-singer':'avatar-musico'}">${m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div>
+    <div class="member-info"><div class="member-name">${m.name}</div><div class="member-role">${m.role}${m.instrument?' · '+m.instrument:''}</div></div>
+    <span style="font-size:18px;color:var(--muted);">›</span>
+  </div>`).join('')}</div>`;
+}
+
+function filterEvalList(q) {
+  const el=document.getElementById('eval-list');
+  const filtered=state.members.filter(m=>m.name.toLowerCase().includes(q.toLowerCase()));
+  el.innerHTML=filtered.map(m=>`<div class="member-card" onclick="startEval('${m.id}')">
+    <div class="member-avatar ${m.type==='cantante'?'avatar-singer':'avatar-musico'}">${m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}</div>
+    <div class="member-info"><div class="member-name">${m.name}</div><div class="member-role">${m.role}</div></div>
+    <span style="font-size:18px;color:var(--muted);">›</span>
+  </div>`).join('');
+}
+
+function startEval(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  if(!m) return;
+
+  // Check history limit
+  const evals=state.evals[mid]||[];
+  const limit=state.settings.evalHistoryLimit;
+  if(evals.length>=limit) {
+    showConfirm('⚠️',`Límite de ${limit} evaluaciones alcanzado`,`Se eliminará la evaluación más antigua (${evals[evals.length-1].date}) para continuar. ¿Deseas proceder?`,()=>{
+      state.evals[mid].pop();
+      saveAll();
+      openEvalForm(mid);
+    },'Continuar y reemplazar');
+    return;
+  }
+  openEvalForm(mid);
+}
+
+function openEvalForm(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  state.evalDraft={memberId:mid,ratings:{},notas:'',fortalezas:'',debilidades:'',recomendaciones:''};
+  document.getElementById('content-area').innerHTML=renderEvalForm(m);
+  document.getElementById('header-title').textContent='Evaluar';
+}
+
+function renderEvalForm(m) {
+  const isSinger=m.type==='cantante';
+  const singerFields=[
+    {section:'🎙️ Técnica Vocal',fields:[{id:'afinacion',label:'Afinación'},{id:'tiempo',label:'Tiempo / Ritmo'},{id:'proyeccion',label:'Proyección vocal'},{id:'respiracion',label:'Técnica de respiración'}]},
+    {section:'🎤 Práctica Escénica',fields:[{id:'microfono',label:'Uso del micrófono'},{id:'postura',label:'Postura al cantar'},{id:'presencia',label:'Presencia escénica'},{id:'contacto',label:'Contacto visual / Expresión'}]},
+    {section:'📖 Conocimiento',fields:[{id:'repertorio',label:'Repertorio del grupo'},{id:'teoria',label:'Teoría musical básica'}]},
+  ];
+  const musicoFields=[
+    {section:'🎸 Técnica Instrumental',fields:[{id:'tecnica',label:'Técnica general'},{id:'acordes',label:'Acordes / Escalas'},{id:'punteo',label:'Melodía / Punteo'},{id:'dinamica',label:'Dinámicas y matices'}]},
+    {section:'🎵 Entonación y Tiempo',fields:[{id:'afinacion_inst',label:'Afinación del instrumento'},{id:'tiempo_inst',label:'Tiempo / Groove'},{id:'sincronía',label:'Sincronía con el grupo'}]},
+    {section:'📖 Conocimiento',fields:[{id:'lectura',label:'Lectura de cifrado'},{id:'transposicion',label:'Transposición de tonos'}]},
+  ];
+  const fields=isSinger?singerFields:musicoFields;
+  return `
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="navigate('eval')">← Volver</button>
+    <div><div style="font-size:15px;font-weight:600;color:var(--cream);">${m.name}</div>
+    <div style="font-size:11px;color:var(--muted);">${m.role}${m.instrument?' · '+m.instrument:''}</div></div>
+  </div>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Califica del 1 (bajo) al 5 (excelente)</p>
+  ${fields.map(section=>`
+  <div class="eval-section">
+    <div class="eval-section-title">${section.section}</div>
+    ${section.fields.map(f=>`<div class="eval-item">
+      <label>${f.label}</label>
+      <div class="rating-row" id="rating-${f.id}">${[1,2,3,4,5].map(n=>`<button type="button" class="rating-btn" onclick="setRating('${f.id}',${n},this)">${n}</button>`).join('')}</div>
+    </div>`).join('')}
+  </div>`).join('')}
+  <div class="eval-section">
+    <div class="eval-section-title">📝 Observaciones</div>
+    <div class="field"><label>Fortalezas (una por línea)</label><textarea id="eval-fortalezas" placeholder="Ej: Buena afinación&#10;Presencia escénica sólida" rows="3"></textarea></div>
+    <div class="field"><label>Áreas de mejora (una por línea)</label><textarea id="eval-debilidades" placeholder="Ej: Trabajar repertorio&#10;Técnica de respiración" rows="3"></textarea></div>
+    <div class="field"><label>Recomendaciones (una por línea)</label><textarea id="eval-recomendaciones" placeholder="Ej: Practicar solfeo diario&#10;Sesión individual semana 3" rows="3"></textarea></div>
+    <div class="field"><label>Nota privada del evaluador</label><textarea id="eval-nota" placeholder="Solo visible para liderato..." rows="2"></textarea></div>
+  </div>
+  <button type="button" class="btn btn-primary" onclick="saveEval('${m.id}')">Guardar Evaluación ✓</button>`;
+}
+
+function setRating(field,val,btn) {
+  state.evalDraft.ratings[field]=val;
+  const row=document.getElementById('rating-'+field);
+  row.querySelectorAll('.rating-btn').forEach((b,i)=>{ b.className='rating-btn'+(i<val?` sel-${val}`:''); });
+}
+
+function saveEval(mid) {
+  const ratings=state.evalDraft.ratings;
+  const keys=Object.keys(ratings);
+  if(keys.length<4){toast('Completa al menos 4 criterios');return;}
+  const score=Math.round((keys.reduce((s,k)=>s+ratings[k],0)/keys.length)*20);
+  const fortalezas=(document.getElementById('eval-fortalezas').value||'').split('\n').filter(Boolean);
+  const debilidades=(document.getElementById('eval-debilidades').value||'').split('\n').filter(Boolean);
+  const recomendaciones=(document.getElementById('eval-recomendaciones').value||'').split('\n').filter(Boolean);
+  const nota=document.getElementById('eval-nota').value.trim();
+  const m=state.members.find(x=>x.id===mid);
+  const isSinger=m.type==='cantante';
+  const today=new Date().toISOString().split('T')[0];
+  if(!state.evals[mid]) state.evals[mid]=[];
+  state.evals[mid].unshift({id:'e'+Date.now(),date:today,score,[isSinger?'cantante':'musico']:ratings,fortalezas,debilidades,recomendaciones});
+  if(nota){if(!state.notes[mid])state.notes[mid]=[];state.notes[mid].unshift({id:'n'+Date.now(),date:today,text:nota});}
+  m.level=score>=80?3:score>=55?2:1;
+  notifyEvalSaved(mid, score);
+  saveAll();
+  toast('Evaluación guardada · Nivel actualizado ✓');
+  setTimeout(()=>navigate('members'),1000);
+}
+
+// ══════════════════════════════════════════════════════════
+// RESOURCES — SMART MEDIA ENGINE
+// ══════════════════════════════════════════════════════════
+const assignLabels={all:'Todos',cantantes:'Cantantes',musicos:'Músicos'};
+
+// Detect media type from URL
+function detectMediaType(url) {
+  if(!url) return 'none';
+  const u=url.toLowerCase();
+  if(u.includes('youtube.com')||u.includes('youtu.be')) return 'youtube';
+  if(u.includes('facebook.com')||u.includes('fb.watch')) return 'facebook';
+  if(/\.(jpg|jpeg|png|gif|webp|svg)(\?|$)/.test(u)) return 'image';
+  if(/\.(mp3|wav|ogg|m4a)(\?|$)/.test(u)) return 'audio';
+  if(/\.(mp4|webm|mov)(\?|$)/.test(u)) return 'video_file';
+  if(/\.(pdf)(\?|$)/.test(u)) return 'pdf';
+  if(u.includes('drive.google.com')) return 'gdrive';
+  if(u.includes('dropbox.com')) return 'dropbox';
+  if(u.includes('instagram.com')) return 'instagram';
+  return 'link';
+}
+
+function getYouTubeId(url) {
+  const m=url.match(/(?:youtu\.be\/|youtube\.com(?:\/embed\/|\/v\/|\/watch\?v=|\/watch\?.+&v=))([\w-]{11})/);
+  return m?m[1]:null;
+}
+
+function getResIcon(r) {
+  const mt=detectMediaType(r.url);
+  const icons={youtube:'🎥',facebook:'📘',image:'🖼️',audio:'🎵',video_file:'🎬',pdf:'📄',gdrive:'📁',dropbox:'📦',instagram:'📷',link:'🔗',none:'📝'};
+  const typeIcons={video:'🎥',doc:'📄',audio:'🎵',theory:'📖'};
+  return icons[mt]||typeIcons[r.type]||'📎';
+}
+
+function getResStyle(r) {
+  const mt=detectMediaType(r.url);
+  const bgMap={facebook:'rgba(66,103,178,0.15)',image:'rgba(124,77,206,0.15)',gdrive:'rgba(76,175,130,0.15)',dropbox:'rgba(45,143,203,0.15)',instagram:'rgba(200,60,120,0.15)',link:'rgba(255,255,255,0.06)'};
+  const clsMap={youtube:'res-video',audio:'res-audio',video_file:'res-video',pdf:'res-doc',none:'res-theory'};
+  if(bgMap[mt]) return `class="resource-icon" style="background:${bgMap[mt]}"`;
+  return `class="resource-icon ${clsMap[mt]||'res-theory'}"`;
+}
+
+function renderMediaPreview(r) {
+  const url=r.url; if(!url) return '';
+  const mt=detectMediaType(url);
+  if(mt==='youtube') {
+    const vid=getYouTubeId(url);
+    if(!vid) return '';
+    return `<div style="position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;margin-bottom:10px;background:#000;">
+      <iframe src="https://www.youtube.com/embed/${vid}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen loading="lazy"></iframe>
+    </div>`;
+  }
+  if(mt==='image') {
+    return `<div style="margin-bottom:10px;border-radius:10px;overflow:hidden;max-height:220px;">
+      <img src="${url}" alt="${r.title}" style="width:100%;object-fit:cover;display:block;" loading="lazy" onerror="this.parentElement.style.display='none'">
+    </div>`;
+  }
+  if(mt==='audio') {
+    return `<audio controls style="width:100%;margin-bottom:10px;border-radius:8px;accent-color:var(--gold);">
+      <source src="${url}"><p style="font-size:12px;color:var(--muted);">Tu navegador no soporta audio.</p>
+    </audio>`;
+  }
+  if(mt==='video_file') {
+    return `<video controls style="width:100%;border-radius:10px;margin-bottom:10px;max-height:220px;">
+      <source src="${url}"><p style="font-size:12px;color:var(--muted);">Tu navegador no soporta video.</p>
+    </video>`;
+  }
+  return '';
+}
+
+function getOpenLabel(url) {
+  const mt=detectMediaType(url);
+  const labels={youtube:'Ver en YouTube ↗',facebook:'Abrir en Facebook ↗',image:'Ver imagen ↗',pdf:'Abrir PDF ↗',gdrive:'Abrir en Drive ↗',dropbox:'Abrir en Dropbox ↗',instagram:'Ver en Instagram ↗',link:'Abrir enlace ↗',audio:'Descargar audio ↗',video_file:'Ver video ↗'};
+  return labels[mt]||'Abrir ↗';
+}
+
+function resourceCardHTML(r) {
+  const uid=state.currentUser?.memberId;
+  const done=r.completedBy.includes(uid);
+  const total=r.completedBy.length;
+  const mt=detectMediaType(r.url);
+  const hasEmbed=['youtube','image','audio','video_file'].includes(mt);
+  const icon=getResIcon(r);
+  const styleAttr=getResStyle(r);
+  const preview=renderMediaPreview(r);
+
+  const iconEl = `<div ${styleAttr}>${icon}</div>`;
+
+  return `<div class="resource-card" style="flex-direction:column;gap:0;padding:0;overflow:hidden;">
+    <div style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px 10px;">
+      ${iconEl}
+      <div class="resource-info" style="flex:1;">
+        <div class="resource-title">${r.title}</div>
+        <div class="resource-meta">${assignLabels[r.assign]||'Todos'}${r.deadline?' · Límite: '+r.deadline:''}${can('viewAllMembers')&&total?` · ${total} completaron`:''}</div>
+        ${r.desc?`<div style="font-size:12px;color:var(--muted);margin-top:2px;">${r.desc}</div>`:''}
+      </div>
+      ${done?'<span style="font-size:18px;">✅</span>':''}
+    </div>
+    ${preview?`<div style="padding:0 12px 4px;">${preview}</div>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 14px;">
+      ${r.url?`<a href="${r.url}" target="_blank" class="btn btn-ghost btn-sm">${getOpenLabel(r.url)}</a>`:''}
+      ${can('markComplete')?`<button type="button" class="check-btn ${done?'done':'pending'}" onclick="toggleComplete('${r.id}')">${done?'Completado ✓':'Marcar completo'}</button>`:''}
+      ${can('addResource')?`<button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteResource('${r.id}')">🗑</button>`:''}
+    </div>
+  </div>`;
+}
+
+function renderResources() {
+  const mid=state.currentUser?.memberId;
+  const pendingCount=state.resources.filter(r=>{
+    const m=state.members.find(x=>x.id===mid);
+    const relevant=r.assign==='all'||(m?.type==='cantante'&&r.assign==='cantantes')||(m?.type==='musico'&&r.assign==='musicos');
+    return relevant&&mid&&!r.completedBy.includes(mid);
+  }).length;
+
+  const tabs=[
+    {id:'todos',label:'Todos'},
+    {id:'cantantes',label:'🎤 Cantantes'},
+    {id:'musicos',label:'🎸 Músicos'},
+    {id:'video',label:'🎥 Videos'},
+    {id:'image',label:'🖼️ Imágenes'},
+    {id:'theory',label:'📖 Teoría'},
+  ];
+  if(can('addResource')) tabs.push({id:'agregar',label:'＋ Agregar'});
+
+  let filtered=state.resources;
+  if(state.filterTab==='cantantes') filtered=filtered.filter(r=>r.assign==='all'||r.assign==='cantantes');
+  else if(state.filterTab==='musicos') filtered=filtered.filter(r=>r.assign==='all'||r.assign==='musicos');
+  else if(state.filterTab==='video') filtered=filtered.filter(r=>['youtube','video_file'].includes(detectMediaType(r.url))||r.type==='video');
+  else if(state.filterTab==='image') filtered=filtered.filter(r=>detectMediaType(r.url)==='image');
+  else if(state.filterTab==='theory') filtered=filtered.filter(r=>r.type==='theory');
+
+  const pendingBadge=pendingCount&&state.currentUser?.role==='miembro'?`<span style="background:var(--error);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;margin-left:6px;">${pendingCount}</span>`:'';
+
+  return `
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <div style="font-size:13px;color:var(--muted);">Centro de Recursos${pendingBadge}</div>
+  </div>
+  <div class="tab-bar">${tabs.map(t=>`<button type="button" class="tab-btn ${state.filterTab===t.id?'active':''}" onclick="setTab('${t.id}')">${t.label}</button>`).join('')}</div>
+  ${state.filterTab==='agregar'?'':(filtered.length?filtered.map(resourceCardHTML).join(''):'<div class="empty-state"><div class="empty-icon">📚</div><p>No hay recursos en esta categoría.</p></div>')}`;
+}
+
+function toggleComplete(rid) {
+  const uid=state.currentUser?.memberId;
+  if(!uid){toast('Solo miembros pueden marcar recursos');return;}
+  const r=state.resources.find(x=>x.id===rid);
+  if(!r) return;
+  const idx=r.completedBy.indexOf(uid);
+  if(idx>-1) r.completedBy.splice(idx,1); else r.completedBy.push(uid);
+  saveAll();
+  if(state.view==='resources') document.getElementById('content-area').innerHTML=renderResources();
+  else renderMyProfile(document.getElementById('content-area'));
+}
+
+function confirmDeleteResource(rid) {
+  showConfirm('🗑️','¿Eliminar recurso?','Esta acción no se puede deshacer.',()=>{
+    state.resources=state.resources.filter(r=>r.id!==rid);
+    saveAll(); toast('Recurso eliminado');
+    document.getElementById('content-area').innerHTML=renderResources();
+  },'Eliminar');
+}
+
+function addResource() {
+  const title=document.getElementById('res-title').value.trim();
+  if(!title){toast('Ingresa un título');return;}
+  const url=document.getElementById('res-url').value.trim();
+  // Auto-detect type from URL
+  const mt=detectMediaType(url);
+  let type=document.getElementById('res-type').value;
+  if(mt==='youtube'||mt==='video_file') type='video';
+  else if(mt==='image') type='image';
+  else if(mt==='audio') type='audio';
+  state.resources.push({id:'r'+Date.now(),title,type,url,desc:document.getElementById('res-desc').value.trim(),assign:document.getElementById('res-assign').value,deadline:document.getElementById('res-deadline').value||null,completedBy:[]});
+  const newRes=state.resources[state.resources.length-1];
+  saveAll();
+  notifyResourceAssignment(newRes);
+  toast('Recurso agregado ✓'); closeModal('modal-resource');
+  document.getElementById('content-area').innerHTML=renderResources();
+}
+
+// ══════════════════════════════════════════════════════════
+// MY PROFILE
+// ══════════════════════════════════════════════════════════
+function renderMyProfile(container) {
+  const u=state.currentUser;
+  const mid=u.memberId;
+  const m=state.members.find(x=>x.id===mid);
+  if(!m){container.innerHTML='<div class="empty-state"><div class="empty-icon">👤</div><p>Tu perfil no está configurado aún.</p></div>';return;}
+  const evals=state.evals[mid]||[];
+  const lastEval=evals[0];
+  const initials=m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+  const avatarClass=m.type==='cantante'?'avatar-singer':'avatar-musico';
+  const lvl=['','Básico','Intermedio','Avanzado'][m.level]||'';
+  const labels={afinacion:'Afinación',tiempo:'Tiempo/Ritmo',repertorio:'Repertorio',teoria:'Teoría',microfono:'Micrófono',postura:'Postura',presencia:'Presencia',proyeccion:'Proyección',respiracion:'Respiración',contacto:'Expresión',tecnica:'Técnica',acordes:'Acordes','sincronía':'Sincronía',lectura:'Lectura',dinamica:'Dinámica',punteo:'Punteo',afinacion_inst:'Afinación',tiempo_inst:'Tiempo',transposicion:'Transposición'};
+
+  let html=`
+  <div style="text-align:center;padding:20px 0 20px;">
+    <div class="profile-avatar-lg ${avatarClass}" style="margin:0 auto 12px;">${initials}</div>
+    <div class="profile-name">${m.name}</div>
+    <div class="profile-sub">${m.role}${m.instrument?' · '+m.instrument:''}</div>
+    <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <span class="chip tag-gold">Nivel ${lvl}${lastEval?' · '+lastEval.score+'%':''}</span>
+      ${evals.length>1?`<span class="chip" style="background:rgba(124,77,206,0.1);color:#a980f5;border:1px solid rgba(124,77,206,0.3);">${evals.length} evaluaciones</span>`:''}
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;justify-content:center;">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="showEditProfile('${mid}')">✏️ Editar perfil</button>
+      ${lastEval?`<button type="button" class="btn btn-ghost btn-sm" onclick="exportEvalReport('${mid}')">📄 Exportar</button>`:''}
+    </div>
+  </div>`;
+
+  if(m.birthday||m.phone) {
+    html+=`<div class="section-title">Mi información</div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:var(--r-sm);padding:4px 12px;margin-bottom:16px;">
+      ${m.phone?`<div class="info-row"><span class="info-label">📱 Celular</span><span class="info-val">${m.phone}</span></div>`:''}
+      ${m.birthday?`<div class="info-row"><span class="info-label">🎂 Cumpleaños</span><span class="info-val">${m.birthday}</span></div>`:''}
+    </div>`;
+  }
+
+  if(lastEval) {
+    const scores=lastEval.cantante||lastEval.musico||{};
+    html+=`<div class="section-title">Mi última evaluación · ${lastEval.date}</div>
+    <div class="skills-grid">${Object.entries(scores).map(([k,v])=>{const pct=(v/5)*100;const cls=pct>=80?'fill-high':pct>=60?'fill-mid':'fill-low';return`<div class="skill-item"><div class="skill-label">${labels[k]||k}</div><div class="skill-bar"><div class="skill-fill ${cls}" style="width:${pct}%"></div></div><div class="skill-val">${v}/5</div></div>`;}).join('')}</div>`;
+    if(lastEval.fortalezas?.length) html+=`<div class="section-title" style="margin-top:4px;">Mis fortalezas</div>${lastEval.fortalezas.map(f=>`<div style="font-size:13px;color:var(--cream);padding:6px 10px;background:rgba(76,175,130,0.08);border-radius:8px;margin-bottom:6px;border:1px solid rgba(76,175,130,0.15);">✅ ${f}</div>`).join('')}`;
+    if(lastEval.recomendaciones?.length) html+=`<div class="section-title" style="margin-top:12px;">Mis recomendaciones</div>${lastEval.recomendaciones.map(r=>`<div style="font-size:13px;color:var(--cream);padding:6px 10px;background:rgba(201,168,76,0.08);border-radius:8px;margin-bottom:6px;border:1px solid rgba(201,168,76,0.15);">💡 ${r}</div>`).join('')}`;
+
+    if(evals.length>1) {
+      html+=`<div class="section-title" style="margin-top:16px;">Mi progreso</div>`;
+      html+=evals.slice(0,5).reverse().map((ev,i)=>`
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+        <span style="font-size:11px;color:var(--muted);width:80px;">${ev.date.slice(5)}</span>
+        <div style="flex:1;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:${ev.score}%;background:${ev.score>=80?'#4caf82':ev.score>=55?'var(--gold)':'#e05c5c'};border-radius:3px;transition:width 0.6s;"></div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:var(--gold);width:35px;text-align:right;">${ev.score}%</span>
+      </div>`).join('');
+    }
+  } else {
+    html+=`<div class="empty-state" style="padding:24px 0;"><div class="empty-icon">📊</div><p>Aún no tienes evaluaciones registradas.</p></div>`;
+  }
+
+  const myRes=state.resources.filter(r=>r.assign==='all'||(m.type==='cantante'&&r.assign==='cantantes')||(m.type==='musico'&&r.assign==='musicos'));
+  if(myRes.length) {
+    html+=`<div class="section-title" style="margin-top:16px;">Mis recursos asignados</div>${myRes.map(resourceCardHTML).join('')}`;
+  }
+
+  container.innerHTML=html;
+}
+
+
+
+function showEditMemberAdmin(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  if(!m) return;
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const [bday,bmonth]=(m.birthday||'').split(' de ');
+  document.getElementById('modal-profile-body').innerHTML=`
+  <button type="button" class="btn btn-ghost btn-sm" style="margin-bottom:16px;" onclick="openProfile('${mid}')">← Volver al perfil</button>
+  <div class="field"><label>Nombre completo</label><input type="text" id="adm-name" value="${m.name}"></div>
+  <div class="field"><label>Rol</label><input type="text" id="adm-role" value="${m.role}"></div>
+  <div id="adm-inst-field" style="${m.type==='musico'?'':'display:none;'}">
+    <div class="field"><label>Instrumento</label>
+      <select id="adm-instrument">
+        <option ${m.instrument==='Guitarra'?'selected':''}>Guitarra</option>
+        <option ${m.instrument==='Bajo'?'selected':''}>Bajo</option>
+        <option ${m.instrument==='Batería'?'selected':''}>Batería/Percusión</option>
+        <option ${m.instrument==='Teclado'?'selected':''}>Teclado/Piano</option>
+      </select>
+    </div>
+  </div>
+  <div class="field-row">
+    <div class="field" style="margin-bottom:0"><label>Día cumpleaños</label><input type="number" id="adm-bday" value="${bday||''}" min="1" max="31"></div>
+    <div class="field" style="margin-bottom:0"><label>Mes</label>
+      <select id="adm-bmonth">
+        <option value="">-- Mes --</option>
+        ${months.map(mn=>`<option value="${mn}" ${bmonth===mn?'selected':''}>${mn}</option>`).join('')}
+      </select>
+    </div>
+  </div>
+  <div class="field" style="margin-top:16px;"><label>Celular</label><input type="tel" id="adm-phone" value="${m.phone||''}"></div>
+  <div class="field"><label>Email</label><input type="email" id="adm-email" value="${m.email||''}"></div>
+  <div class="field"><label>Nivel</label>
+    <select id="adm-level">
+      <option value="1" ${m.level===1?'selected':''}>Básico</option>
+      <option value="2" ${m.level===2?'selected':''}>Intermedio</option>
+      <option value="3" ${m.level===3?'selected':''}>Avanzado</option>
+    </select>
+  </div>
+  <button type="button" class="btn btn-primary" onclick="saveEditMemberAdmin('${mid}')">Guardar cambios ✓</button>
+  `;
+}
+
+function saveEditMemberAdmin(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  if(!m) return;
+  const name=document.getElementById('adm-name').value.trim();
+  if(!name){toast('El nombre es requerido');return;}
+  const bday=document.getElementById('adm-bday').value;
+  const bmonth=document.getElementById('adm-bmonth').value;
+  m.name=name;
+  m.role=document.getElementById('adm-role').value.trim();
+  m.level=parseInt(document.getElementById('adm-level').value);
+  m.phone=document.getElementById('adm-phone').value.trim();
+  m.email=document.getElementById('adm-email').value.trim();
+  m.birthday=bday&&bmonth?`${bday} de ${bmonth}`:'';
+  if(m.type==='musico') m.instrument=document.getElementById('adm-instrument').value;
+  // Sync user name
+  const u=state.users.find(x=>x.id===m.userId);
+  if(u) u.name=name;
+  saveAll();
+  toast('Miembro actualizado ✓');
+  openProfile(mid);
+}
+
+// ══════════════════════════════════════════════════════════
+// EDIT PROFILE
+// ══════════════════════════════════════════════════════════
+function showEditProfile(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  if(!m) return;
+  const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const [bday,bmonth]=(m.birthday||'').split(' de ');
+  const container=document.getElementById('content-area');
+  container.innerHTML=`
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="renderMyProfile(document.getElementById('content-area'))">← Volver</button>
+    <div style="font-size:15px;font-weight:600;color:var(--cream);">Editar mi perfil</div>
+  </div>
+  <div class="form-card">
+    <div class="section-subtitle">📋 Información personal</div>
+    <div class="field"><label>Nombre completo</label><input type="text" id="ep-name" value="${m.name}"></div>
+    <div class="field-row">
+      <div class="field" style="margin-bottom:0"><label>Día cumpleaños</label><input type="number" id="ep-bday" value="${bday||''}" min="1" max="31" placeholder="15"></div>
+      <div class="field" style="margin-bottom:0"><label>Mes</label>
+        <select id="ep-bmonth">
+          <option value="">-- Mes --</option>
+          ${months.map(mn=>`<option value="${mn}" ${bmonth===mn?'selected':''}>${mn}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-top:16px;"><label>Celular</label><input type="tel" id="ep-phone" value="${m.phone||''}" placeholder="+1 (555) 000-0000"></div>
+    <div class="field"><label>Email</label><input type="email" id="ep-email" value="${m.email||''}" placeholder="correo@ejemplo.com"></div>
+    <div class="section-divider"></div>
+    <div class="section-subtitle">🔐 Cambiar contraseña</div>
+    <div class="field"><label>Nueva contraseña (dejar vacío para no cambiar)</label><input type="password" id="ep-pass" placeholder="Mínimo 6 caracteres"></div>
+    <button type="button" class="btn btn-primary" onclick="saveEditProfile('${mid}')">Guardar cambios ✓</button>
+  </div>`;
+}
+
+function saveEditProfile(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  if(!m) return;
+  const name=document.getElementById('ep-name').value.trim();
+  if(!name){toast('El nombre es requerido');return;}
+  const bday=document.getElementById('ep-bday').value;
+  const bmonth=document.getElementById('ep-bmonth').value;
+  m.name=name;
+  m.phone=document.getElementById('ep-phone').value.trim();
+  m.email=document.getElementById('ep-email').value.trim();
+  m.birthday=bday&&bmonth?`${bday} de ${bmonth}`:'';
+  // Update user name too
+  const u=state.users.find(x=>x.id===state.currentUser.id);
+  if(u){
+    u.name=name;
+    state.currentUser.name=name;
+    const newPass=document.getElementById('ep-pass').value;
+    if(newPass.length>=6) u.password=newPass;
+    else if(newPass.length>0&&newPass.length<6){toast('La contraseña debe tener al menos 6 caracteres');return;}
+  }
+  saveAll();
+  toast('Perfil actualizado ✓');
+  renderMyProfile(document.getElementById('content-area'));
+}
+
+// ══════════════════════════════════════════════════════════
+// EXPORT EVAL REPORT (Print)
+// ══════════════════════════════════════════════════════════
+function exportEvalReport(mid) {
+  const m=state.members.find(x=>x.id===mid);
+  const evals=state.evals[mid]||[];
+  if(!evals.length){toast('Sin evaluaciones para exportar');return;}
+  const labels={afinacion:'Afinación',tiempo:'Tiempo/Ritmo',repertorio:'Repertorio',teoria:'Teoría',microfono:'Micrófono',postura:'Postura',presencia:'Presencia',proyeccion:'Proyección',respiracion:'Respiración',contacto:'Expresión',tecnica:'Técnica',acordes:'Acordes','sincronía':'Sincronía',lectura:'Lectura',dinamica:'Dinámica',punteo:'Punteo',afinacion_inst:'Afinación',tiempo_inst:'Tiempo',transposicion:'Transposición'};
+  const lvl=['','Básico','Intermedio','Avanzado'][m.level]||'';
+  const today=new Date().toLocaleDateString('es-PR',{year:'numeric',month:'long',day:'numeric'});
+
+  const evalsHtml=evals.map((ev,i)=>{
+    const scores=ev.cantante||ev.musico||{};
+    const barsHtml=Object.entries(scores).map(([k,v])=>`
+      <div style="margin-bottom:6px;">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#555;margin-bottom:2px;"><span>${labels[k]||k}</span><span>${v}/5</span></div>
+        <div style="height:5px;background:#e0e0e0;border-radius:3px;"><div style="height:100%;width:${v*20}%;background:${v>=4?'#4caf82':v>=3?'#c9a84c':'#e05c5c'};border-radius:3px;"></div></div>
+      </div>`).join('');
+    return `
+    <div style="border:1px solid #e0e0e0;border-radius:8px;padding:14px;margin-bottom:12px;break-inside:avoid;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:600;color:#333;">${i===0?'★ Evaluación más reciente':'Evaluación #'+(i+1)} — ${ev.date}</div>
+        <div style="font-size:20px;font-weight:700;color:#c9a84c;">${ev.score}%</div>
+      </div>
+      ${barsHtml}
+      ${ev.fortalezas?.length?`<div style="margin-top:8px;"><div style="font-size:11px;font-weight:700;color:#4caf82;margin-bottom:4px;">FORTALEZAS</div>${ev.fortalezas.map(f=>`<div style="font-size:12px;color:#333;padding:3px 0;">✓ ${f}</div>`).join('')}</div>`:''}
+      ${ev.debilidades?.length?`<div style="margin-top:6px;"><div style="font-size:11px;font-weight:700;color:#e05c5c;margin-bottom:4px;">ÁREAS DE MEJORA</div>${ev.debilidades.map(d=>`<div style="font-size:12px;color:#333;padding:3px 0;">⚠ ${d}</div>`).join('')}</div>`:''}
+      ${ev.recomendaciones?.length?`<div style="margin-top:6px;"><div style="font-size:11px;font-weight:700;color:#c9a84c;margin-bottom:4px;">RECOMENDACIONES</div>${ev.recomendaciones.map(r=>`<div style="font-size:12px;color:#333;padding:3px 0;">→ ${r}</div>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+
+  // Progress chart
+  const progressHtml=evals.length>1?`
+  <div style="margin-bottom:20px;">
+    <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:10px;">Progreso general</div>
+    ${[...evals].reverse().map(ev=>`
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+      <span style="font-size:11px;color:#777;width:70px;">${ev.date.slice(5)}</span>
+      <div style="flex:1;height:8px;background:#e0e0e0;border-radius:4px;"><div style="height:100%;width:${ev.score}%;background:${ev.score>=80?'#4caf82':ev.score>=55?'#c9a84c':'#e05c5c'};border-radius:4px;"></div></div>
+      <span style="font-size:12px;font-weight:700;color:#333;width:35px;">${ev.score}%</span>
+    </div>`).join('')}
+  </div>`:'';
+
+  const win=window.open('','_blank','width=700,height=900');
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Reporte — ${m.name}</title>
+  <style>
+    body{font-family:'Helvetica Neue',Arial,sans-serif;margin:0;padding:32px;color:#333;background:#fff;max-width:680px;margin:0 auto;}
+    @media print{body{padding:16px;}button{display:none!important;}}
+    h1{font-size:22px;color:#1a0a2e;margin:0 0 4px;}
+    .subtitle{font-size:13px;color:#777;margin-bottom:24px;}
+    .badge{display:inline-block;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:700;}
+  </style></head><body>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#c9a84c;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">🎵 Grupo de Alabanza</div>
+      <h1>${m.name}</h1>
+      <div class="subtitle">${m.role}${m.instrument?' · '+m.instrument:''} · Nivel ${lvl}</div>
+    </div>
+    <div style="text-align:right;font-size:11px;color:#999;">${today}<br>Generado por Sistema Alabanza</div>
+  </div>
+  <hr style="border:none;border-top:2px solid #f0e8d0;margin:16px 0 20px;">
+  ${progressHtml}
+  <div style="font-size:13px;font-weight:700;color:#333;margin-bottom:12px;">Historial de evaluaciones (${evals.length})</div>
+  ${evalsHtml}
+  <div style="text-align:center;margin-top:24px;">
+    <button type="button" onclick="window.print()" style="background:#c9a84c;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>
+  </div>
+  </body></html>`);
+  win.document.close();
+}
+
+// ══════════════════════════════════════════════════════════
+// ADMIN PANEL
+// ══════════════════════════════════════════════════════════
+function renderAdmin() {
+  const tabs=[
+    {id:'todos',label:'Invitaciones'},
+    {id:'roles',label:'Roles'},
+    {id:'sugerencias',label:'Sugerencias'},
+  ];
+  if(can('viewSettings')) tabs.push({id:'ajustes',label:'⚙️ Ajustes'});
+
+  return `<div class="tab-bar">${tabs.map(t=>`<button type="button" class="tab-btn ${state.filterTab===t.id?'active':''}" onclick="setTab('${t.id}')">${t.label}</button>`).join('')}</div>
+  <div id="admin-content">${renderAdminSection(state.filterTab||'todos')}</div>`;
+}
+
+function renderAdminSection(tab) {
+  if(tab==='todos'||tab==='invitaciones') return renderInvites();
+  if(tab==='roles') return renderRoles();
+  if(tab==='sugerencias') return renderSuggestions();
+  if(tab==='ajustes') return renderSettings();
+  return renderInvites();
+}
+
+// INVITES
+function renderInvites() {
+  if(!can('manageInvites')) return '<div class="empty-state"><div class="empty-icon">🔒</div><p>Sin acceso.</p></div>';
+  const active=state.invites.filter(i=>i.active);
+  const inactive=state.invites.filter(i=>!i.active);
+  return `
+  <button type="button" class="btn btn-primary btn-full" style="margin-bottom:16px;" onclick="document.getElementById('modal-invite').classList.add('open')">+ Generar nueva invitación</button>
+  ${active.length?`<div class="section-title">Activas (${active.length})</div>${active.map(inviteCardHTML).join('')}`:''}
+  ${inactive.length?`<div class="section-title" style="margin-top:16px;">Usadas / Inactivas</div>${inactive.map(inviteCardHTML).join('')}`:''}
+  ${!state.invites.length?'<div class="empty-state"><div class="empty-icon">🔗</div><p>Sin invitaciones generadas aún.</p></div>':''}`;
+}
+
+function inviteCardHTML(inv) {
+  const typeClass=inv.type==='individual'?'invite-individual':'invite-general';
+  const typeLabel=inv.type==='individual'?'Individual':'General';
+  return `<div class="invite-card ${!inv.active?'invite-used':''}">
+    <span class="invite-type-badge ${typeClass}">${typeLabel}</span>
+    ${inv.forName?`<div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Para: ${inv.forName}</div>`:''}
+    <div class="invite-code">${inv.code}</div>
+    <div style="font-size:11px;color:var(--muted);">Rol: ${inv.role} · Usos: ${inv.uses}${inv.maxUses?'/'+inv.maxUses:' (ilimitado)'}${inv.expires?' · Vence: '+inv.expires:''}</div>
+    <div class="invite-actions">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="copyCode('${inv.code}')">📋 Copiar</button>
+      ${inv.active?`<button type="button" class="btn btn-danger btn-sm" onclick="deactivateInvite('${inv.id}')">Desactivar</button>`:''}
+    </div>
+  </div>`;
+}
+
+function copyCode(code) {
+  const link=`${location.href.split('?')[0]}?invite=${code}`;
+  navigator.clipboard?.writeText(link).then(()=>toast('Enlace copiado ✓')).catch(()=>toast('Código: '+code));
+}
+
+function deactivateInvite(id) {
+  showConfirm('⚠️','¿Desactivar invitación?','No se podrá usar para registrarse.',()=>{
+    const i=state.invites.find(x=>x.id===id);
+    if(i){i.active=false;saveAll();toast('Invitación desactivada');}
+    document.getElementById('admin-content').innerHTML=renderAdminSection(state.filterTab);
+  },'Desactivar');
+}
+
+function generateInvite() {
+  const type=document.getElementById('inv-type').value;
+  const role=type==='individual'?document.getElementById('inv-role').value:document.getElementById('inv-general-role').value;
+  const forName=type==='individual'?document.getElementById('inv-name').value.trim():'';
+  const maxUses=type==='general'?parseInt(document.getElementById('inv-max-uses').value)||0:1;
+  const expires=document.getElementById('inv-expires').value||null;
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const code=Array.from({length:6},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  state.invites.unshift({id:'i'+Date.now(),code,type,role,forName,maxUses,uses:0,expires,active:true,createdBy:state.currentUser.id});
+  saveAll(); toast('Invitación generada: '+code); closeModal('modal-invite');
+  document.getElementById('admin-content').innerHTML=renderAdminSection(state.filterTab);
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var invType=document.getElementById('inv-type');
+  if(invType) invType.addEventListener('change',function(){
+    document.getElementById('inv-individual-fields').style.display=this.value==='individual'?'block':'none';
+    document.getElementById('inv-general-fields').style.display=this.value==='general'?'block':'none';
+  });
+});
+document.addEventListener('click',function(e){
+  var widget=e.target.closest('#member-cal-widget');
+  if(widget) navigate('calendar');
+});
+
+// ROLES
+function renderRoles() {
+  if(!can('manageRoles')) return '<div class="empty-state"><div class="empty-icon">🔒</div><p>Solo el Admin puede gestionar roles.</p></div>';
+  return `<p style="font-size:12px;color:var(--muted);margin-bottom:16px;">Cambia el nivel de acceso de cualquier usuario.</p>
+  ${state.users.map(u=>`<div class="user-row">
+    <div class="user-row-info">
+      <div class="user-row-name">${u.name}</div>
+      <div class="user-row-user">@${u.username}</div>
+    </div>
+    <select class="role-select" onchange="changeRole('${u.id}',this.value)" ${u.id===state.currentUser.id?'disabled':''}>
+      <option value="admin"    ${u.role==='admin'   ?'selected':''}>Admin</option>
+      <option value="liderato" ${u.role==='liderato'?'selected':''}>Liderato</option>
+      <option value="pastor"   ${u.role==='pastor'  ?'selected':''}>Pastor</option>
+      <option value="miembro"  ${u.role==='miembro' ?'selected':''}>Miembro</option>
+    </select>
+  </div>`).join('')}`;
+}
+
+function changeRole(uid,newRole) {
+  const isCurrentUser = uid===state.currentUser.id;
+  const msg = isCurrentUser
+    ? `Tu rol cambiará a ${newRole.toUpperCase()}. Deberás cerrar sesión y volver a entrar para que aplique.`
+    : `Este usuario tendrá acceso de ${newRole.toUpperCase()}. El cambio aplica en su próximo inicio de sesión.`;
+  showConfirm('🔐','¿Cambiar rol?', msg, ()=>{
+    const u=state.users.find(x=>x.id===uid);
+    if(u){
+      u.role=newRole;
+      saveAll();
+      toast('Rol actualizado ✓ — Requiere nuevo inicio de sesión para aplicar');
+    }
+    document.getElementById('admin-content').innerHTML=renderAdminSection(state.filterTab);
+  },'Confirmar cambio');
+}
+
+// SUGGESTIONS
+function renderSuggestions() {
+  if(!can('viewSuggestions')) return '<div class="empty-state"><div class="empty-icon">🔒</div><p>Sin acceso.</p></div>';
+  state.suggestions.forEach(s=>s.read=true);
+  saveAll();
+  if(!state.suggestions.length) return '<div class="empty-state"><div class="empty-icon">💬</div><p>No hay sugerencias todavía.</p></div>';
+  return state.suggestions.map(s=>`<div class="suggestion-card">
+    <div class="suggestion-from">${s.memberName} · ${s.date}</div>
+    ${s.expectation?`<div style="font-size:11px;color:var(--gold);margin-bottom:4px;">Expectativa:</div><div class="suggestion-text" style="margin-bottom:8px;">${s.expectation}</div>`:''}
+    ${s.suggestion?`<div style="font-size:11px;color:var(--gold);margin-bottom:4px;">Sugerencia:</div><div class="suggestion-text">${s.suggestion}</div>`:''}
+    ${s.category?`<span class="suggestion-category">${s.category}</span>`:''}
+  </div>`).join('');
+}
+
+// SETTINGS
+function renderSettings() {
+  return `
+  <div class="section-title">Historial de evaluaciones</div>
+  <div class="settings-item">
+    <div><div class="settings-label">Límite por miembro</div><div class="settings-sub">Antes de reemplazar la más antigua</div></div>
+    <input class="settings-input" type="number" min="1" max="20" value="${state.settings.evalHistoryLimit}" onchange="updateSetting('evalHistoryLimit',parseInt(this.value))">
+  </div>
+  <div class="settings-item">
+    <div><div class="settings-label">Avisar antes de reemplazar</div><div class="settings-sub">Pedir confirmación al alcanzar el límite</div></div>
+    <input type="checkbox" ${state.settings.autoArchiveBeforeDelete?'checked':''} onchange="updateSetting('autoArchiveBeforeDelete',this.checked)" style="width:20px;height:20px;accent-color:var(--gold);">
+  </div>
+  <div class="section-title" style="margin-top:20px;">Reportes</div>
+  <button type="button" class="btn btn-ghost btn-full" style="margin-bottom:10px;" onclick="exportGroupReport()">📊 Exportar reporte grupal PDF</button>
+  <div class="section-title" style="margin-top:16px;">Aplicación</div>
+  <button type="button" id="pwa-install-btn" class="btn btn-success btn-full" style="margin-bottom:10px;display:none;" onclick="installPWA()">📲 Instalar app en este dispositivo</button>
+  <p style="font-size:11px;color:var(--muted);margin-bottom:10px;">En iOS: Safari → botón compartir → "Agregar a pantalla de inicio"</p>
+  <div class="section-title" style="margin-top:4px;">Datos</div>
+  <button type="button" class="btn btn-danger btn-full" onclick="confirmResetData()">⚠️ Restablecer datos de demo</button>
+  `;
+}
+
+function updateSetting(key,val) {
+  state.settings[key]=val; saveAll(); toast('Ajuste guardado ✓');
+}
+
+function confirmResetData() {
+  showConfirm('⚠️','¿Restablecer datos?','Se eliminará todo el contenido y se volverá al estado inicial de demostración.',()=>{
+    ['users','members','evals','notes','resources','invites','suggestions','settings'].forEach(k=>localStorage.removeItem('alb2_'+k));
+    location.reload();
+  },'Restablecer');
+}
+
+// ══════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════
+function setTab(t) {
+  state.filterTab=t;
+  if(state.view==='members') document.getElementById('content-area').innerHTML=renderMembers();
+  else if(state.view==='resources') {
+    if(t==='agregar'){document.getElementById('modal-resource').classList.add('open');state.filterTab='todos';}
+    else document.getElementById('content-area').innerHTML=renderResources();
+  }
+  else if(state.view==='admin') {
+    document.querySelectorAll('#content-area .tab-btn').forEach(b=>{
+      b.className='tab-btn'+(b.getAttribute('onclick')?.includes(`'${t}'`)?' active':'');
+    });
+    const ac=document.getElementById('admin-content');
+    if(ac) ac.innerHTML=renderAdminSection(t);
+  }
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.modal-overlay').forEach(function(el){el.addEventListener('click',function(e){if(e.target===el)el.classList.remove('open');});});
+});
+document.addEventListener('DOMContentLoaded',function(){
+  document.addEventListener('click',function(e){
+    var panel=document.getElementById('notif-panel');
+    var btn=document.getElementById('notif-btn');
+    if(panel&&btn&&!panel.contains(e.target)&&!btn.contains(e.target)){panel.style.display='none';}
+    var searchBar=document.getElementById('global-search-bar');
+    var searchBtn=document.getElementById('search-toggle-btn');
+    if(searchBar&&searchBtn&&!searchBar.contains(e.target)&&!searchBtn.contains(e.target)){searchBar.style.display='none';}
+  });
+});
+
+// CONFIRM DIALOG
+let confirmCallback=null;
+function showConfirm(icon,title,msg,cb,okLabel='Confirmar') {
+  document.getElementById('confirm-icon').textContent=icon;
+  document.getElementById('confirm-title').textContent=title;
+  document.getElementById('confirm-msg').textContent=msg;
+  document.getElementById('confirm-ok-btn').textContent=okLabel;
+  confirmCallback=cb;
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirm-overlay').classList.remove('open');confirmCallback=null;}
+document.addEventListener('DOMContentLoaded',function(){
+  var okBtn=document.getElementById('confirm-ok-btn');
+  if(okBtn) okBtn.addEventListener('click',function(){if(confirmCallback)confirmCallback();closeConfirm();});
+  var overlay=document.getElementById('confirm-overlay');
+  if(overlay) overlay.addEventListener('click',function(e){if(e.target===overlay)closeConfirm();});
+});
+
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// URL preview in add resource modal
+function previewResUrl(url) {
+  const hint=document.getElementById('res-url-hint');
+  const preview=document.getElementById('res-url-preview');
+  if(!url||!hint||!preview){return;}
+  const mt=detectMediaType(url);
+  const labels={youtube:'✅ YouTube detectado — se mostrará embebido',facebook:'📘 Facebook — abrirá en nueva pestaña',image:'🖼️ Imagen — se mostrará en la app',audio:'🎵 Audio — reproductor integrado',video_file:'🎬 Video — reproductor integrado',pdf:'📄 PDF — enlace directo',gdrive:'📁 Google Drive detectado',dropbox:'📦 Dropbox detectado',instagram:'📷 Instagram — abrirá en nueva pestaña',link:'🔗 Enlace externo',none:''};
+  hint.textContent=labels[mt]||'';
+  if(mt==='youtube'){
+    const vid=getYouTubeId(url);
+    preview.innerHTML=vid?`<div style="position:relative;padding-bottom:56.25%;height:0;border-radius:10px;overflow:hidden;background:#000;"><iframe src="https://www.youtube.com/embed/${vid}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`:'';
+  } else if(mt==='image'){
+    preview.innerHTML=`<div style="border-radius:10px;overflow:hidden;max-height:180px;"><img src="${url}" style="width:100%;object-fit:cover;display:block;" onerror="this.parentElement.innerHTML='<p style=font-size:12px;color:var(--muted);>No se pudo cargar la imagen.</p>'"></div>`;
+  } else {
+    preview.innerHTML='';
+  }
+}
+
+// Pending resources badge for nav
+function getPendingCount() {
+  const mid=state.currentUser?.memberId;
+  if(!mid) return 0;
+  const m=state.members.find(x=>x.id===mid);
+  return state.resources.filter(r=>{
+    const relevant=r.assign==='all'||(m?.type==='cantante'&&r.assign==='cantantes')||(m?.type==='musico'&&r.assign==='musicos');
+    return relevant&&!r.completedBy.includes(mid);
+  }).length;
+}
+
+
+
+// ══════════════════════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════════════════════
+const EVENT_TYPES = {
+  ensayo:      { label:'Ensayo / Práctica', color:'#7c4dce', icon:'🎼' },
+  servicio:    { label:'Servicio Dominical', color:'#c9a84c', icon:'⛪' },
+  especial:    { label:'Servicio Especial',  color:'#e05c5c', icon:'✨' },
+  evaluacion:  { label:'Evaluación',         color:'#4caf82', icon:'📊' },
+  capacitacion:{ label:'Capacitación / Taller', color:'#2d8fcb', icon:'📖' },
+};
+const AUDIENCE_LABELS = { all:'Todos', cantantes:'Cantantes', musicos:'Músicos' };
+
+let calState = { year: new Date().getFullYear(), month: new Date().getMonth(), viewMode:'month', selectedDate:null };
+
+function renderCalendar() {
+  const r = state.currentUser?.role;
+  const audTabs = [
+    {id:'all',    label:'Todos'},
+    {id:'cantantes', label:'🎤 Cantantes'},
+    {id:'musicos',   label:'🎸 Músicos'},
+  ];
+  if(can('addEvent')) audTabs.push({id:'agregar', label:'＋ Evento'});
+
+  return `
+  <div class="tab-bar" id="cal-aud-tabs">
+    ${audTabs.map(t=>`<button type="button" class="tab-btn ${state.filterTab===t.id?'active':''}" onclick="setCalTab('${t.id}')">${t.label}</button>`).join('')}
+  </div>
+  <div id="calendar-main">${renderCalendarMain()}</div>`;
+}
+
+function setCalTab(t) {
+  if(t==='agregar') { openAddEventModal(); return; }
+  state.filterTab=t;
+  document.querySelectorAll('#cal-aud-tabs .tab-btn').forEach(b=>{
+    b.classList.toggle('active', b.getAttribute('onclick').includes(`'${t}'`));
+  });
+  document.getElementById('calendar-main').innerHTML = renderCalendarMain();
+}
+
+function renderCalendarMain() {
+  const y=calState.year, mo=calState.month;
+  const monthNames=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const dayNames=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+
+  // Filter events for this audience
+  const aud = state.filterTab||'all';
+  const myType = state.members.find(m=>m.id===state.currentUser?.memberId)?.type;
+  let visibleEvents = state.events.filter(ev=>{
+    if(aud!=='all' && ev.audience!=='all' && ev.audience!==aud) return false;
+    // Member only sees their own audience
+    if(state.currentUser?.role==='miembro' && myType) {
+      return ev.audience==='all' || (myType==='cantante'&&ev.audience==='cantantes') || (myType==='musico'&&ev.audience==='musicos');
+    }
+    return true;
+  });
+
+  // Build calendar grid
+  const firstDay = new Date(y, mo, 1).getDay();
+  const daysInMonth = new Date(y, mo+1, 0).getDate();
+  const daysInPrev = new Date(y, mo, 0).getDate();
+  const todayStr = new Date().toISOString().split('T')[0];
+
+  let cells = '';
+  // Prev month cells
+  for(let i=firstDay-1;i>=0;i--){
+    const d=daysInPrev-i;
+    cells+=`<div class="cal-cell other-month"><span class="cal-day-num">${d}</span></div>`;
+  }
+  // Current month
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayEvents=visibleEvents.filter(ev=>ev.date===dateStr);
+    const isToday=dateStr===todayStr;
+    const isSelected=dateStr===calState.selectedDate;
+    cells+=`<div class="cal-cell${isToday?' today':''}${isSelected?' today':''}${dayEvents.length?' has-event':''}" onclick="selectCalDay('${dateStr}')">
+      <span class="cal-day-num">${d}</span>
+      ${dayEvents.slice(0,2).map(ev=>`<div class="event-dot" style="background:${EVENT_TYPES[ev.type]?.color||'#aaa'};"></div>`).join('')}
+    </div>`;
+  }
+  // Next month fill
+  const totalCells=firstDay+daysInMonth;
+  const remaining=(7-totalCells%7)%7;
+  for(let d=1;d<=remaining;d++){
+    cells+=`<div class="cal-cell other-month"><span class="cal-day-num">${d}</span></div>`;
+  }
+
+  // Upcoming events for list view
+  const upcoming = [...visibleEvents]
+    .filter(ev=>ev.date>=todayStr)
+    .sort((a,b)=>a.date.localeCompare(b.date))
+    .slice(0,20);
+
+  const selected = calState.selectedDate;
+  const selectedEvents = selected ? visibleEvents.filter(ev=>ev.date===selected) : [];
+
+  return `
+  <div class="cal-header">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="calNav(-1)">‹</button>
+    <div class="cal-month">${monthNames[mo]} ${y}</div>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="calNav(1)">›</button>
+  </div>
+  <div style="display:flex;gap:6px;margin-bottom:12px;">
+    <button type="button" class="tab-btn ${calState.viewMode==='month'?'active':''}" onclick="calState.viewMode='month';document.getElementById('calendar-main').innerHTML=renderCalendarMain()">Mes</button>
+    <button type="button" class="tab-btn ${calState.viewMode==='week'?'active':''}" onclick="calState.viewMode='week';document.getElementById('calendar-main').innerHTML=renderCalendarMain()">Semana</button>
+    <button type="button" class="tab-btn ${calState.viewMode==='list'?'active':''}" onclick="calState.viewMode='list';document.getElementById('calendar-main').innerHTML=renderCalendarMain()">Lista</button>
+    <button type="button" class="btn btn-ghost btn-sm" style="margin-left:auto;" onclick="calState.year=new Date().getFullYear();calState.month=new Date().getMonth();calState.selectedDate=null;document.getElementById('calendar-main').innerHTML=renderCalendarMain()">Hoy</button>
+  </div>
+  ${calState.viewMode==='week'?renderWeekView(visibleEvents,todayStr):''}
+  ${calState.viewMode==='list'?renderListView(visibleEvents,todayStr):''}
+  ${calState.viewMode==='month'?`<div class="cal-grid">`:''}
+    ${dayNames.map(d=>`<div class="cal-day-label">${d}</div>`).join('')}
+    ${cells}
+  ${calState.viewMode==='month'?'</div>':''}
+
+  ${selected ? `
+  <div class="section-title">${formatCalDate(selected)}</div>
+  ${selectedEvents.length
+    ? selectedEvents.map(ev=>eventCardHTML(ev)).join('')
+    : `<div style="font-size:13px;color:var(--muted);padding:8px 0 16px;">Sin eventos este día.${can('addEvent')?` <span style="color:var(--gold);cursor:pointer;" onclick="openAddEventModal('${selected}')">+ Agregar</span>`:''}</div>`
+  }
+  <div class="divider"></div>` : ''}
+
+  <div class="section-title">Próximos eventos</div>
+  ${upcoming.length
+    ? upcoming.map(ev=>eventCardHTML(ev)).join('')
+    : '<div class="empty-state"><div class="empty-icon">📅</div><p>No hay eventos próximos.</p></div>'
+  }`;
+}
+
+function calNav(dir) {
+  calState.month+=dir;
+  if(calState.month>11){calState.month=0;calState.year++;}
+  if(calState.month<0){calState.month=11;calState.year--;}
+  calState.selectedDate=null;
+  document.getElementById('calendar-main').innerHTML=renderCalendarMain();
+}
+
+function selectCalDay(dateStr) {
+  calState.selectedDate = calState.selectedDate===dateStr ? null : dateStr;
+  document.getElementById('calendar-main').innerHTML=renderCalendarMain();
+}
+
+function formatCalDate(dateStr) {
+  const d=new Date(dateStr+'T12:00:00');
+  return d.toLocaleDateString('es-PR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function formatTime(t) {
+  if(!t) return '';
+  const [h,m]=t.split(':');
+  const hr=parseInt(h);
+  return `${hr>12?hr-12:hr||12}:${m} ${hr>=12?'PM':'AM'}`;
+}
+
+function eventCardHTML(ev) {
+  const et=EVENT_TYPES[ev.type]||{label:ev.type,color:'#aaa',icon:'📌'};
+  const audClass={all:'aud-all',cantantes:'aud-cantantes',musicos:'aud-musicos'}[ev.audience]||'aud-all';
+  return `<div class="event-card" onclick="${can('addEvent')?`openEditEventModal('${ev.id}')`:''}" style="${!can('addEvent')?'cursor:default;':''}">
+    <div class="event-card-header">
+      <div class="event-type-dot" style="background:${et.color};box-shadow:0 0 6px ${et.color}44;"></div>
+      <div style="flex:1;">
+        <div class="event-title">${et.icon} ${ev.title}</div>
+        <div class="event-meta">
+          ${formatCalDate(ev.date)}
+          ${ev.time?` · ${formatTime(ev.time)}`:''}
+          ${ev.duration?` · ${ev.duration} min`:''}
+          ${ev.location?` · 📍 ${ev.location}`:''}
+        </div>
+        ${ev.notes?`<div style="font-size:12px;color:var(--muted);margin-top:4px;">${ev.notes}</div>`:''}
+      </div>
+    </div>
+    <span class="event-audience ${audClass}">${AUDIENCE_LABELS[ev.audience]||ev.audience}</span>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">
+      ${can('addEvent')?`<button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openAttendance('${ev.id}')">📋 Asistencia</button>`:''}
+      ${can('addEvent')?`<button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation();confirmDeleteEvent('${ev.id}')">🗑</button>`:''}
+    </div>
+  </div>`;
+}
+
+function openAddEventModal(prefillDate='') {
+  document.getElementById('ev-title').value='';
+  document.getElementById('ev-type').value='ensayo';
+  document.getElementById('ev-audience').value='all';
+  document.getElementById('ev-date').value=prefillDate||new Date().toISOString().split('T')[0];
+  document.getElementById('ev-time').value='';
+  document.getElementById('ev-duration').value='60';
+  document.getElementById('ev-location').value='';
+  document.getElementById('ev-notes').value='';
+  document.getElementById('ev-id').value='';
+  document.getElementById('modal-event-title').textContent='Nuevo Evento';
+  document.getElementById('modal-event').classList.add('open');
+}
+
+function openEditEventModal(evId) {
+  const ev=state.events.find(x=>x.id===evId);
+  if(!ev) return;
+  document.getElementById('ev-title').value=ev.title;
+  document.getElementById('ev-type').value=ev.type;
+  document.getElementById('ev-audience').value=ev.audience;
+  document.getElementById('ev-date').value=ev.date;
+  document.getElementById('ev-time').value=ev.time||'';
+  document.getElementById('ev-duration').value=ev.duration||60;
+  document.getElementById('ev-location').value=ev.location||'';
+  document.getElementById('ev-notes').value=ev.notes||'';
+  document.getElementById('ev-id').value=evId;
+  document.getElementById('modal-event-title').textContent='Editar Evento';
+  document.getElementById('modal-event').classList.add('open');
+}
+
+function saveEvent() {
+  const title=document.getElementById('ev-title').value.trim();
+  if(!title){toast('El título es requerido');return;}
+  const existingId=document.getElementById('ev-id').value;
+  const ev={
+    id: existingId||'ev'+Date.now(),
+    title,
+    type:     document.getElementById('ev-type').value,
+    audience: document.getElementById('ev-audience').value,
+    date:     document.getElementById('ev-date').value,
+    time:     document.getElementById('ev-time').value,
+    duration: parseInt(document.getElementById('ev-duration').value)||60,
+    location: document.getElementById('ev-location').value.trim(),
+    notes:    document.getElementById('ev-notes').value.trim(),
+    createdBy: state.currentUser.id,
+  };
+  if(existingId) {
+    const idx=state.events.findIndex(x=>x.id===existingId);
+    if(idx>-1) state.events[idx]=ev; else state.events.push(ev);
+  } else {
+    state.events.push(ev);
+  }
+  state.events.sort((a,b)=>a.date.localeCompare(b.date));
+  if(!existingId) notifyNewEvent(ev);
+  saveAll();
+  toast(existingId?'Evento actualizado ✓':'Evento creado ✓');
+  closeModal('modal-event');
+  calState.selectedDate=ev.date;
+  document.getElementById('calendar-main').innerHTML=renderCalendarMain();
+}
+
+function confirmDeleteEvent(evId) {
+  const ev=state.events.find(x=>x.id===evId);
+  showConfirm('🗑️','¿Eliminar evento?',`"${ev?.title}" será eliminado permanentemente.`,()=>{
+    state.events=state.events.filter(x=>x.id!==evId);
+    saveAll(); toast('Evento eliminado');
+    closeModal('modal-event');
+    document.getElementById('calendar-main').innerHTML=renderCalendarMain();
+  },'Eliminar');
+}
+
+// Upcoming events badge for dashboard
+function getUpcomingCount() {
+  const today=new Date().toISOString().split('T')[0];
+  const in7=new Date(Date.now()+7*86400000).toISOString().split('T')[0];
+  return state.events.filter(ev=>ev.date>=today&&ev.date<=in7).length;
+}
+
+
+// ══════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════════════════════════
+function pushNotif(memberId, text, type='info') {
+  if(!memberId) return;
+  const n={ id:'n'+Date.now(), memberId, text, type, date:new Date().toISOString(), read:false };
+  state.notifications.push(n);
+  saveAll();
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const uid=state.currentUser?.memberId;
+  const badge=document.getElementById('notif-badge');
+  if(!badge) return;
+  if(!uid) { badge.style.display='none'; return; }
+  const unread=state.notifications.filter(n=>n.memberId===uid&&!n.read).length;
+  badge.style.display=unread?'block':'none';
+}
+
+function toggleNotifPanel() {
+  const panel=document.getElementById('notif-panel');
+  const isOpen=panel.style.display!=='none';
+  panel.style.display=isOpen?'none':'block';
+  if(!isOpen) renderNotifList();
+}
+
+function renderNotifList() {
+  const uid=state.currentUser?.memberId;
+  const myNotifs=state.notifications.filter(n=>n.memberId===uid).slice().reverse().slice(0,20);
+  const el=document.getElementById('notif-list');
+  if(!el) return;
+  if(!myNotifs.length){
+    el.innerHTML='<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">Sin notificaciones</div>';
+    return;
+  }
+  el.innerHTML=myNotifs.map(n=>`
+  <div class="notif-item ${n.read?'':'unread'}" onclick="markNotifRead('${n.id}')">
+    <div class="notif-text">${n.type==='resource'?'📚':n.type==='eval'?'📊':n.type==='event'?'📅':'🔔'} ${n.text}</div>
+    <div class="notif-time">${new Date(n.date).toLocaleDateString('es-PR',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+  </div>`).join('');
+  // Mark all as read
+  myNotifs.forEach(n=>n.read=true);
+  saveAll();
+  updateNotifBadge();
+}
+
+function markNotifRead(nid) {
+  const n=state.notifications.find(x=>x.id===nid);
+  if(n) { n.read=true; saveAll(); }
+}
+
+function clearAllNotifs() {
+  const uid=state.currentUser?.memberId;
+  state.notifications=state.notifications.filter(n=>n.memberId!==uid);
+  saveAll();
+  document.getElementById('notif-list').innerHTML='<div style="font-size:13px;color:var(--muted);text-align:center;padding:20px;">Sin notificaciones</div>';
+  updateNotifBadge();
+}
+
+// Send notification when resource is assigned
+function notifyResourceAssignment(resource) {
+  const targets=state.members.filter(m=>{
+    if(resource.assign==='all') return true;
+    if(resource.assign==='cantantes') return m.type==='cantante';
+    if(resource.assign==='musicos') return m.type==='musico';
+    return false;
+  });
+  targets.forEach(m=>pushNotif(m.id,`Nuevo recurso asignado: "${resource.title}"${resource.deadline?' · Límite: '+resource.deadline:''}`, 'resource'));
+}
+
+// Send notification when eval is saved
+function notifyEvalSaved(memberId, score) {
+  pushNotif(memberId, `Tienes una nueva evaluación registrada. Resultado: ${score}%`, 'eval');
+}
+
+// Send notification when event is created
+function notifyNewEvent(ev) {
+  const targets=state.members.filter(m=>{
+    if(ev.audience==='all') return true;
+    if(ev.audience==='cantantes') return m.type==='cantante';
+    if(ev.audience==='musicos') return m.type==='musico';
+    return false;
+  });
+  targets.forEach(m=>pushNotif(m.id,`Nuevo evento: "${ev.title}" — ${ev.date}${ev.time?' a las '+formatTime(ev.time):''}`, 'event'));
+}
+
+// ══════════════════════════════════════════════════════════
+// ATTENDANCE
+// ══════════════════════════════════════════════════════════
+function openAttendance(evId) {
+  const ev=state.events.find(x=>x.id===evId);
+  if(!ev) return;
+  if(!can('addEvent')){toast('Sin permiso para registrar asistencia');return;}
+  closeModal('modal-event');
+  document.getElementById('content-area').innerHTML=renderAttendanceSheet(ev);
+  document.getElementById('header-title').textContent='Asistencia';
+}
+
+function renderAttendanceSheet(ev) {
+  const et=EVENT_TYPES[ev.type]||{icon:'📌',label:ev.type};
+  const att=state.attendance[ev.id]||{};
+  const relevant=state.members.filter(m=>{
+    if(ev.audience==='all') return true;
+    if(ev.audience==='cantantes') return m.type==='cantante';
+    if(ev.audience==='musicos') return m.type==='musico';
+    return false;
+  });
+  const presentCount=Object.values(att).filter(v=>v==='present').length;
+  const total=relevant.length;
+
+  return `
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="navigate('calendar')">← Volver</button>
+    <div>
+      <div style="font-size:15px;font-weight:600;color:var(--cream);">${et.icon} ${ev.title}</div>
+      <div style="font-size:11px;color:var(--muted);">${formatCalDate(ev.date)}${ev.time?' · '+formatTime(ev.time):''}</div>
+    </div>
+  </div>
+
+  <div class="stats-grid" style="margin-bottom:20px;">
+    <div class="stat-card">
+      <div class="stat-icon">✅</div>
+      <div class="stat-val" id="att-present-count">${presentCount}</div>
+      <div class="stat-label">Presentes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-val">${total}</div>
+      <div class="stat-label">Esperados</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <button type="button" class="btn btn-success btn-sm" onclick="markAllAttendance('${ev.id}','present')">✅ Marcar todos presentes</button>
+    <button type="button" class="btn btn-danger btn-sm" onclick="markAllAttendance('${ev.id}','absent')">❌ Marcar todos ausentes</button>
+  </div>
+
+  <div class="section-title">Lista de asistencia</div>
+  <div id="att-list">
+    ${relevant.map(m=>{
+      const status=att[m.id]||'';
+      const initials=m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase();
+      const avatarClass=m.type==='cantante'?'avatar-singer':'avatar-musico';
+      return `<div class="att-row" id="att-row-${m.id}">
+        <div class="att-avatar ${avatarClass}">${initials}</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;font-weight:600;color:var(--cream);">${m.name}</div>
+          <div style="font-size:11px;color:var(--muted);">${m.role}${m.instrument?' · '+m.instrument:''}</div>
+        </div>
+        <button type="button" class="att-check ${status}" id="att-btn-${m.id}" onclick="toggleAttendance('${ev.id}','${m.id}')">
+          ${status==='present'?'✅':status==='absent'?'❌':'—'}
+        </button>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div style="margin-top:20px;">
+    <button type="button" class="btn btn-primary" onclick="saveAttendance('${ev.id}')">Guardar asistencia ✓</button>
+  </div>`;
+}
+
+function toggleAttendance(evId,memberId) {
+  if(!state.attendance[evId]) state.attendance[evId]={};
+  const cur=state.attendance[evId][memberId]||'';
+  const next=cur===''?'present':cur==='present'?'absent':'';
+  state.attendance[evId][memberId]=next;
+  const btn=document.getElementById('att-btn-'+memberId);
+  if(btn){
+    btn.className='att-check '+(next||'');
+    btn.textContent=next==='present'?'✅':next==='absent'?'❌':'—';
+  }
+  // Update counter
+  const att=state.attendance[evId]||{};
+  const presentCount=Object.values(att).filter(v=>v==='present').length;
+  const el=document.getElementById('att-present-count');
+  if(el) el.textContent=presentCount;
+}
+
+function markAllAttendance(evId,status) {
+  if(!state.attendance[evId]) state.attendance[evId]={};
+  const ev=state.events.find(x=>x.id===evId);
+  const relevant=state.members.filter(m=>{
+    if(ev.audience==='all') return true;
+    if(ev.audience==='cantantes') return m.type==='cantante';
+    if(ev.audience==='musicos') return m.type==='musico';
+    return false;
+  });
+  relevant.forEach(m=>{
+    state.attendance[evId][m.id]=status;
+    const btn=document.getElementById('att-btn-'+m.id);
+    if(btn){btn.className='att-check '+status;btn.textContent=status==='present'?'✅':'❌';}
+  });
+  const presentCount=status==='present'?relevant.length:0;
+  const el=document.getElementById('att-present-count');
+  if(el) el.textContent=presentCount;
+}
+
+function saveAttendance(evId) {
+  saveAll();
+  toast('Asistencia guardada ✓');
+  navigate('calendar');
+}
+
+// Attendance summary in event card
+function getAttSummary(evId) {
+  const att=state.attendance[evId];
+  if(!att) return '';
+  const present=Object.values(att).filter(v=>v==='present').length;
+  const total=Object.keys(att).length;
+  if(!total) return '';
+  return `<span style="font-size:11px;color:#4caf82;font-weight:600;">✅ ${present}/${total} presentes</span>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// GROUP REPORT PDF
+// ══════════════════════════════════════════════════════════
+function exportGroupReport() {
+  const today=new Date().toLocaleDateString('es-PR',{year:'numeric',month:'long',day:'numeric'});
+  const singers=state.members.filter(m=>m.type==='cantante');
+  const musicos=state.members.filter(m=>m.type==='musico');
+  const lvlLabels=['','Básico','Intermedio','Avanzado'];
+
+  function memberRow(m) {
+    const evals=state.evals[m.id]||[];
+    const last=evals[0];
+    const lvl=lvlLabels[m.level]||'';
+    const att=state.attendance;
+    const eventsAttended=Object.entries(att).filter(([evId,members])=>members[m.id]==='present').length;
+    const eventsTotal=Object.keys(att).length;
+    return `<tr style="border-bottom:1px solid #f0f0f0;">
+      <td style="padding:8px 10px;font-size:12px;font-weight:600;color:#333;">${m.name}</td>
+      <td style="padding:8px 10px;font-size:12px;color:#666;">${m.role}${m.instrument?' · '+m.instrument:''}</td>
+      <td style="padding:8px 10px;text-align:center;">
+        <span style="display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;background:${m.level===3?'#e8f5e9':m.level===2?'#fff8e1':'#fce4ec'};color:${m.level===3?'#2e7d32':m.level===2?'#f57f17':'#c62828'};">${lvl}</span>
+      </td>
+      <td style="padding:8px 10px;text-align:center;font-size:13px;font-weight:700;color:${last?last.score>=80?'#2e7d32':last.score>=55?'#f57f17':'#c62828':'#999'};">${last?last.score+'%':'—'}</td>
+      <td style="padding:8px 10px;text-align:center;font-size:12px;color:#666;">${evals.length}</td>
+      <td style="padding:8px 10px;text-align:center;font-size:12px;color:#666;">${eventsTotal?eventsAttended+'/'+eventsTotal:'—'}</td>
+    </tr>`;
+  }
+
+  function memberSection(title,members,color) {
+    if(!members.length) return '';
+    return `
+    <div style="margin-bottom:28px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <div style="width:4px;height:20px;background:${color};border-radius:2px;"></div>
+        <h2 style="font-size:16px;color:#1a0a2e;margin:0;">${title}</h2>
+        <span style="font-size:12px;color:#999;">(${members.length} miembros)</span>
+      </div>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #e0e0e0;border-radius:8px;overflow:hidden;">
+        <thead>
+          <tr style="background:#f5f0e8;">
+            <th style="padding:8px 10px;text-align:left;font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Nombre</th>
+            <th style="padding:8px 10px;text-align:left;font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Rol</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Nivel</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Última Eval.</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Evals.</th>
+            <th style="padding:8px 10px;text-align:center;font-size:11px;color:#666;font-weight:700;text-transform:uppercase;">Asistencia</th>
+          </tr>
+        </thead>
+        <tbody>${members.map(memberRow).join('')}</tbody>
+      </table>
+    </div>`;
+  }
+
+  // Stats summary
+  const totalEvaluated=state.members.filter(m=>(state.evals[m.id]||[]).length>0).length;
+  const avgScore=state.members.reduce((sum,m)=>{const e=state.evals[m.id]||[];return sum+(e[0]?.score||0);},(0))/state.members.filter(m=>(state.evals[m.id]||[]).length>0).length||0;
+  const advanced=state.members.filter(m=>m.level===3).length;
+  const basic=state.members.filter(m=>m.level===1).length;
+  const resourcesCompleted=state.resources.reduce((s,r)=>s+r.completedBy.length,0);
+
+  const win=window.open('','_blank','width=800,height=1000');
+  win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+  <title>Reporte Grupal — Alabanza</title>
+  <style>
+    body{font-family:'Helvetica Neue',Arial,sans-serif;margin:0;padding:32px;color:#333;background:#fff;max-width:760px;margin:0 auto;}
+    @media print{body{padding:16px;}button{display:none!important;}}
+    h1{font-size:24px;color:#1a0a2e;margin:0 0 4px;}
+  </style></head><body>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+    <div>
+      <div style="font-size:11px;font-weight:700;color:#c9a84c;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;">🎵 Sistema Alabanza</div>
+      <h1>Reporte General del Grupo</h1>
+    </div>
+    <div style="text-align:right;font-size:11px;color:#999;">${today}<br>${state.members.length} miembros activos</div>
+  </div>
+  <hr style="border:none;border-top:2px solid #f0e8d0;margin:16px 0 24px;">
+
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px;">
+    ${[
+      {label:'Total Miembros',val:state.members.length,color:'#1a0a2e'},
+      {label:'Evaluados',val:totalEvaluated+'/'+state.members.length,color:'#c9a84c'},
+      {label:'Promedio Grupo',val:avgScore?Math.round(avgScore)+'%':'—',color:'#4caf82'},
+      {label:'Nivel Avanzado',val:advanced,color:'#7c4dce'},
+    ].map(s=>`<div style="background:#f9f7f2;border-radius:8px;padding:12px;text-align:center;">
+      <div style="font-size:22px;font-weight:700;color:${s.color};">${s.val}</div>
+      <div style="font-size:10px;color:#999;text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;">${s.label}</div>
+    </div>`).join('')}
+  </div>
+
+  ${memberSection('🎤 Cantantes',singers,'#7c4dce')}
+  ${memberSection('🎸 Músicos',musicos,'#2d8fcb')}
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;">
+    <div style="padding:16px;background:#f9f7f2;border-radius:8px;">
+      <div style="font-size:12px;font-weight:700;color:#333;margin-bottom:10px;">📚 Recursos de capacitación</div>
+      ${state.resources.map(r=>`
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #eee;">
+        <span style="font-size:11px;color:#333;">${r.title}</span>
+        <span style="font-size:10px;color:#666;">${r.completedBy.length} ✓</span>
+      </div>`).join('')}
+    </div>
+    <div style="padding:16px;background:#f9f7f2;border-radius:8px;">
+      <div style="font-size:12px;font-weight:700;color:#333;margin-bottom:10px;">📅 Asistencia por evento</div>
+      ${Object.keys(state.attendance).length?Object.entries(state.attendance).map(([evId,att])=>{
+        const ev=state.events.find(x=>x.id===evId);
+        if(!ev) return '';
+        const present=Object.values(att).filter(v=>v==='present').length;
+        const total=Object.keys(att).length;
+        const pct=total?Math.round(present/total*100):0;
+        return `<div style="padding:5px 0;border-bottom:1px solid #eee;">
+          <div style="font-size:11px;color:#333;font-weight:600;">${ev.title}</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">
+            <div style="flex:1;height:4px;background:#e0e0e0;border-radius:2px;"><div style="height:100%;width:${pct}%;background:${pct>=80?'#4caf82':'#c9a84c'};border-radius:2px;"></div></div>
+            <span style="font-size:10px;color:#666;">${present}/${total}</span>
+          </div>
+        </div>`;
+      }).join(''):'<div style="font-size:11px;color:#999;padding:8px 0;">Sin registros de asistencia.</div>'}
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:28px;">
+    <button type="button" onclick="window.print()" style="background:#c9a84c;color:#fff;border:none;padding:12px 32px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">🖨️ Imprimir / Guardar PDF</button>
+  </div>
+  </body></html>`);
+  win.document.close();
+}
+
+
+function renderWeekView(events, todayStr) {
+  const today=new Date();
+  const dayOfWeek=today.getDay();
+  const weekStart=new Date(today);
+  weekStart.setDate(today.getDate()-dayOfWeek+(calState.weekOffset||0)*7);
+  const days=Array.from({length:7},(_,i)=>{
+    const d=new Date(weekStart);
+    d.setDate(weekStart.getDate()+i);
+    return d;
+  });
+  const dayNames=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const monthNames=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const weekLabel=`${days[0].getDate()} ${monthNames[days[0].getMonth()]} — ${days[6].getDate()} ${monthNames[days[6].getMonth()]} ${days[6].getFullYear()}`;
+  let html=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <button type="button" class="btn btn-ghost btn-sm" onclick="calState.weekOffset=(calState.weekOffset||0)-1;document.getElementById('calendar-main').innerHTML=renderCalendarMain()">‹ Semana ant.</button>
+    <span style="font-size:12px;color:var(--muted);">${weekLabel}</span>
+    <button type="button" class="btn btn-ghost btn-sm" onclick="calState.weekOffset=(calState.weekOffset||0)+1;document.getElementById('calendar-main').innerHTML=renderCalendarMain()">Próx. semana ›</button>
+  </div>`;
+  days.forEach((d,i)=>{
+    const ds=d.toISOString().split('T')[0];
+    const dayEvs=events.filter(ev=>ev.date===ds);
+    const isToday=ds===todayStr;
+    html+=`<div style="display:flex;gap:10px;min-height:44px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);">
+      <div style="width:44px;flex-shrink:0;text-align:center;">
+        <div style="font-size:10px;color:var(--muted);text-transform:uppercase;">${dayNames[i]}</div>
+        <div style="font-size:16px;font-weight:700;color:${isToday?'var(--gold)':'var(--cream)'};">${d.getDate()}</div>
+      </div>
+      <div style="flex:1;">
+        ${dayEvs.length?dayEvs.map(ev=>{
+          const et=EVENT_TYPES[ev.type]||{icon:'📌',color:'#aaa',label:''};
+          return `<div style="background:rgba(255,255,255,0.04);border-left:3px solid ${et.color};border-radius:4px;padding:5px 8px;margin-bottom:4px;cursor:pointer;" onclick="openEditEventModal('${ev.id}')">
+            <div style="font-size:12px;font-weight:600;color:var(--cream);">${et.icon} ${ev.title}</div>
+            <div style="font-size:10px;color:var(--muted);">${ev.time?formatTime(ev.time)+' · ':''} ${ev.location||''}</div>
+          </div>`;
+        }).join(''):'<div style="font-size:11px;color:rgba(255,255,255,0.15);padding:4px 0;">Sin eventos</div>'}
+        ${can('addEvent')?`<div style="font-size:10px;color:var(--muted);cursor:pointer;padding:2px 0;" onclick="openAddEventModal('${d.toISOString().split('T')[0]}')">+ Agregar</div>`:''}
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+function renderListView(events, todayStr) {
+  const upcoming=[...events].filter(ev=>ev.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  const past=[...events].filter(ev=>ev.date<todayStr).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  let html='';
+  if(upcoming.length) {
+    html+=`<div class="section-title">Próximos</div>${upcoming.map(ev=>eventCardHTML(ev)).join('')}`;
+  }
+  if(past.length) {
+    html+=`<div class="section-title" style="margin-top:16px;">Pasados</div>${past.map(ev=>eventCardHTML(ev)).join('')}`;
+  }
+  if(!upcoming.length&&!past.length) {
+    html='<div class="empty-state"><div class="empty-icon">📅</div><p>Sin eventos registrados.</p></div>';
+  }
+  return html;
+}
+
+// ══════════════════════════════════════════════════════════
+// GLOBAL SEARCH
+// ══════════════════════════════════════════════════════════
+function toggleGlobalSearch() {
+  const bar=document.getElementById('global-search-bar');
+  const inp=document.getElementById('global-search-input');
+  const isOpen=bar.style.display!=='none';
+  bar.style.display=isOpen?'none':'block';
+  if(!isOpen){inp.value='';document.getElementById('global-search-results').innerHTML='';inp.focus();}
+}
+
+function runGlobalSearch(q) {
+  const el=document.getElementById('global-search-results');
+  if(!q.trim()){el.innerHTML='';return;}
+  const lq=q.toLowerCase();
+  let html='';
+
+  // Members
+  const mResults=state.members.filter(m=>
+    m.name.toLowerCase().includes(lq)||
+    (m.instrument||'').toLowerCase().includes(lq)||
+    m.role.toLowerCase().includes(lq)||
+    (m.phone||'').includes(lq)
+  );
+  if(mResults.length){
+    html+=`<div class="gs-section">👥 Miembros</div>`;
+    html+=mResults.map(m=>`
+    <div class="gs-item" onclick="closeSearch();openProfile('${m.id}')">
+      <div class="member-avatar ${m.type==='cantante'?'avatar-singer':'avatar-musico'}" style="width:32px;height:32px;font-size:13px;">
+        ${m.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase()}
+      </div>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:var(--cream);">${m.name}</div>
+        <div style="font-size:11px;color:var(--muted);">${m.role}${m.instrument?' · '+m.instrument:''}</div>
+      </div>
+    </div>`).join('');
+  }
+
+  // Resources
+  const rResults=state.resources.filter(r=>
+    r.title.toLowerCase().includes(lq)||
+    (r.desc||'').toLowerCase().includes(lq)
+  );
+  if(rResults.length){
+    html+=`<div class="gs-section">📚 Recursos</div>`;
+    html+=rResults.map(r=>`
+    <div class="gs-item" onclick="closeSearch();navigate('resources')">
+      <span style="font-size:20px;">${getResIcon(r)}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:var(--cream);">${r.title}</div>
+        <div style="font-size:11px;color:var(--muted);">${r.desc||''}</div>
+      </div>
+    </div>`).join('');
+  }
+
+  if(!mResults.length&&!rResults.length){
+    html=`<div class="gs-empty">Sin resultados para "${q}"</div>`;
+  }
+  el.innerHTML=html;
+}
+
+function closeSearch() {
+  document.getElementById('global-search-bar').style.display='none';
+}
+
+// ══════════════════════════════════════════════════════════
+// MEMBER FILTERS — No eval + Overdue tasks
+// ══════════════════════════════════════════════════════════
+function getMembersWithoutEval() {
+  return state.members.filter(m=>!(state.evals[m.id]?.length));
+}
+
+function getOverdueResources() {
+  const today=new Date().toISOString().split('T')[0];
+  return state.resources.filter(r=>r.deadline&&r.deadline<today);
+}
+
+// Check URL for invite code on load
+window.addEventListener('load',()=>{
+  const params=new URLSearchParams(location.search);
+  const code=params.get('invite');
+  if(code){
+    document.getElementById('invite-code-input').value=code.toUpperCase();
+    switchLoginTab('invite',document.querySelectorAll('.login-tab')[1]);
+  }
+});
+
+// ══════════════════════════════════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════════════════════════════════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById('pwa-install-btn');
+  if(btn) btn.style.display = 'flex';
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('pwa-install-btn');
+  if(btn) btn.style.display = 'none';
+  toast('✅ App instalada en tu dispositivo');
+});
+
+function installPWA() {
+  if(!deferredPrompt) { toast('Para instalar: usa el menú del navegador → "Agregar a pantalla de inicio"'); return; }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(r => {
+    if(r.outcome==='accepted') toast('Instalando Alabanza...');
+    deferredPrompt = null;
+  });
+}
+
+// Service Worker (minimal - enables PWA)
+if('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'alabanza-v1';
+    self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/']))));
+    self.addEventListener('fetch', e => e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))));
+  `;
+  const swBlob = new Blob([swCode], {type:'text/javascript'});
+  const swURL = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL).catch(()=>{});
+}
+</script>
+</body>
+</html>
